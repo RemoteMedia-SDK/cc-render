@@ -2550,6 +2550,17 @@ pub(crate) fn capture_face_bones(
     );
 }
 
+/// Head state for video-call eye contact (see the head-gaze pass in [`apply_arkit_face_bones`]).
+#[derive(Default)]
+pub(crate) struct HeadGaze {
+    /// Pitch of the head-bone → mid-eye vector with the head level, learned before any gaze
+    /// target (standing, walking); the current value minus this is the head's pitch.
+    baseline: Option<f32>,
+    /// Integrated head turn toward the target (radians; yaw + = her right, pitch + = up).
+    yaw: f32,
+    pitch: f32,
+}
+
 /// Drive the CC5 jaw + eye bones from the latest ARKit weights.
 ///
 /// CC5 ARKit retargeting rules of thumb (these match what RL exports
@@ -2573,10 +2584,14 @@ pub(crate) fn apply_arkit_face_bones(
     mut transforms: Query<&mut Transform>,
     globals: Query<&GlobalTransform>,
     parents: Query<&Parent>,
+    gaze: Option<Res<super::camera_cut::GazeTarget>>,
+    time: Res<Time>,
+    mut head_gaze: Local<HeadGaze>,
 ) {
     if !face.captured {
         return;
     }
+    let gaze_target = gaze.and_then(|g| g.0);
     let pose = pose_rx.0.borrow().clone();
     if pose.weights.is_empty() {
         return;
@@ -2635,6 +2650,66 @@ pub(crate) fn apply_arkit_face_bones(
             let parent_rot = parent_rot(bone);
             if let Ok(mut t) = transforms.get_mut(bone) {
                 t.rotation = (parent_rot.inverse() * world(share) * parent_rot) * rest;
+            }
+        }
+    }
+
+    // ─── Head gaze (video call) ──────────────────────────────────────
+    //
+    // With a gaze target (the cut camera's lens) and no live head capture, the head turns toward
+    // the target and holds there, instead of drifting with the body model's seated idle motion:
+    // an integral controller on the face's measured error (so it absorbs the torso's motion),
+    // carrying ~70% of the turn while the eyes take the rest, plus a faint slow sway. Head pitch
+    // is measured from the head-bone → mid-eye vector against a baseline learned before any target.
+    let eyes_mid = match (eye(face.l_eye), eye(face.r_eye)) {
+        (Some(l), Some(r)) => Some((l + r) * 0.5),
+        _ => None,
+    };
+    let head_pitch_raw = match (eyes_mid, eye_side, face.head.and_then(|h| globals.get(h).ok())) {
+        (Some(mid), Some(side), Some(head)) => {
+            let v = mid - head.translation();
+            Some(v.dot(Vec3::Y).atan2(v.dot(side.cross(Vec3::Y))))
+        }
+        _ => None,
+    };
+    let dt = time.delta_secs().min(0.1);
+    let live_head = pose.weights.contains_key("headYaw");
+    if gaze_target.is_none() || live_head {
+        if let (Some(raw), false) = (head_pitch_raw, live_head) {
+            let ease = 1.0 - (-dt / 2.0).exp();
+            head_gaze.baseline = Some(head_gaze.baseline.map_or(raw, |b| b + (raw - b) * ease));
+        }
+        head_gaze.yaw = 0.0;
+        head_gaze.pitch = 0.0;
+    }
+    // Positive = looking up relative to level.
+    let head_pitch = head_pitch_raw.zip(head_gaze.baseline).map_or(0.0, |(raw, base)| raw - base);
+    if let (Some(target), Some(mid), Some(side), false) = (gaze_target, eyes_mid, eye_side, live_head) {
+        let forward = side.cross(Vec3::Y);
+        let d = target - mid;
+        if d.dot(forward) > 0.05 {
+            let yaw_err = (-d.dot(side)).atan2(d.dot(forward));
+            let pitch_err = d.dot(Vec3::Y).atan2(d.dot(forward)) - head_pitch;
+            let k = 1.0 - (-dt / 0.6).exp();
+            head_gaze.yaw = (head_gaze.yaw + k * 0.7 * yaw_err).clamp(-0.7, 0.7);
+            head_gaze.pitch = (head_gaze.pitch + k * 0.7 * pitch_err).clamp(-0.45, 0.45);
+        }
+        let t = time.elapsed_secs();
+        let sway_yaw = 0.022 * (t * 0.61).sin() + 0.010 * (t * 1.37).sin();
+        let sway_pitch = 0.015 * (t * 0.83 + 1.1).sin();
+        let sway_roll = 0.018 * (t * 0.47 + 0.4).sin();
+        // Rotations about the character's axes: + about up turns to her left, + about side nods
+        // down (as the live head-capture block above), so her-right yaw and up pitch negate.
+        let world = |share: f32| {
+            Quat::from_axis_angle(Vec3::Y, -(head_gaze.yaw + sway_yaw) * share)
+                * Quat::from_axis_angle(side, -(head_gaze.pitch + sway_pitch) * share)
+                * Quat::from_axis_angle(forward, sway_roll * share)
+        };
+        for (bone, rest, share) in [(face.neck, face.neck_rest, 0.4), (face.head, face.head_rest, 0.6)] {
+            let Some(bone) = bone else { continue };
+            let parent = parent_rot(bone);
+            if let Ok(mut t) = transforms.get_mut(bone) {
+                t.rotation = (parent.inverse() * world(share) * parent) * rest;
             }
         }
     }
@@ -2771,7 +2846,43 @@ pub(crate) fn apply_arkit_face_bones(
     let pin_yaw = std::env::var("CC_FACE_EYE_PIN_YAW")
         .ok()
         .and_then(|s| s.parse::<f32>().ok());
-    if let Some(le) = face.l_eye {
+    // Eye contact: with a gaze target (the cut camera's lens), each eye aims at it, so the eyes
+    // converge and take what the head turn leaves. Angles are in the face's axes (side = right
+    // eye → left eye, forward = side × up); pitch is relative to the head's measured pitch. They
+    // are clamped to a natural range, plus small saccades so the look is not a fixed stare.
+    // A target behind her is ignored.
+    let gaze_angles = |eye_bone: Option<Entity>| -> Option<(f32, f32)> {
+        let (target, side, p) = (gaze_target?, eye_side?, eye(eye_bone)?);
+        let forward = side.cross(Vec3::Y);
+        let d = target - p;
+        let ahead = d.dot(forward);
+        if ahead <= 0.05 {
+            return None;
+        }
+        let offset = std::env::var("CC_GAZE_PITCH_OFFSET_DEG").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(0.0);
+        // Saccade: a new small fixation offset every ~1.4 s (hash of the slot index).
+        let slot = (time.elapsed_secs() / 1.4).floor() as u32;
+        let hash = |salt: u32| {
+            let x = slot.wrapping_mul(0x9e37_79b9).wrapping_add(salt).wrapping_mul(0x85eb_ca6b);
+            ((x ^ (x >> 15)) % 2001) as f32 / 1000.0 - 1.0
+        };
+        let pitch = d.dot(Vec3::Y).atan2(ahead) - head_pitch + (offset + 0.5 * hash(17)).to_radians();
+        let yaw_right = (-d.dot(side)).atan2(ahead) + (0.7 * hash(91)).to_radians();
+        Some((pitch.clamp(-0.35, 0.35), yaw_right.clamp(-0.45, 0.45)))
+    };
+    let left_gaze = gaze_angles(face.l_eye);
+    let right_gaze = gaze_angles(face.r_eye);
+    if let (Some(le), Some((pitch, yaw))) = (face.l_eye, left_gaze) {
+        if let Ok(mut t) = transforms.get_mut(le) {
+            t.rotation = eye_pitch(le, pitch, 1.0) * eye_yaw(le, yaw, 1.0) * face.l_eye_rest;
+        }
+    }
+    if let (Some(re), Some((pitch, yaw))) = (face.r_eye, right_gaze) {
+        if let Ok(mut t) = transforms.get_mut(re) {
+            t.rotation = eye_pitch(re, pitch, 1.0) * eye_yaw(re, yaw, 1.0) * face.r_eye_rest;
+        }
+    }
+    if let Some(le) = face.l_eye.filter(|_| left_gaze.is_none()) {
         if let Ok(mut t) = transforms.get_mut(le) {
             let up_dn = pin_pitch.unwrap_or_else(|| w("eyeLookUpLeft") - w("eyeLookDownLeft"));
             // For the LEFT eye, "look in" is toward the avatar's right
@@ -2782,7 +2893,7 @@ pub(crate) fn apply_arkit_face_bones(
             t.rotation = delta * face.l_eye_rest;
         }
     }
-    if let Some(re) = face.r_eye {
+    if let Some(re) = face.r_eye.filter(|_| right_gaze.is_none()) {
         if let Ok(mut t) = transforms.get_mut(re) {
             let up_dn = pin_pitch.unwrap_or_else(|| w("eyeLookUpRight") - w("eyeLookDownRight"));
             // RIGHT eye mirrors: "look in" toward avatar's left, so the

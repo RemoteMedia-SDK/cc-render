@@ -62,6 +62,9 @@ pub struct CcRenderConfig {
     /// avatar / scene is visible immediately on connect, during model
     /// warmup, and during silence.
     pub realtime_mode: bool,
+    /// Blinks and an emotion-tag resting expression as the live face layer
+    /// (`idle_face`); speech keeps the mouth while it plays.
+    pub idle_face: bool,
     /// Startup-owned signing key; never accepted through runtime control messages.
     pub scene_key_file: Option<PathBuf>,
     /// Fixed asset data, verified against the registered sampler's content hash.
@@ -89,6 +92,7 @@ impl Default for CcRenderConfig {
             cc5_materials: false,
             studio_lighting: true,
             realtime_mode: false,
+            idle_face: false,
             scene_key_file: None,
             scene_geometry_file: None,
             present: Present::Capture,
@@ -285,6 +289,8 @@ pub struct CcRenderNode {
     /// Live capture and speech lip-sync composed into one face
     /// (`face_layers`): speech owns the mouth while it plays.
     faces: parking_lot::Mutex<super::face_layers::FaceLayers>,
+    /// Blinks and emotion-tag mood (`idle_face`), fed as the live face when `config.idle_face`.
+    idle: parking_lot::Mutex<super::idle_face::IdleFace>,
 }
 
 /// Minimum wallclock delay between receiving the first blendshape on
@@ -381,6 +387,7 @@ impl CcRenderNode {
             scene_context_revision: AtomicU64::new(0),
             motion_clock: std::time::Instant::now(),
             faces: parking_lot::Mutex::new(Default::default()),
+            idle: parking_lot::Mutex::new(super::idle_face::IdleFace::new(std::time::Instant::now())),
         }
     }
 
@@ -591,6 +598,16 @@ impl CcRenderNode {
                 self.renderer.home_hud(hud);
                 Ok(true)
             }
+            Some("camera_view") => {
+                // Display only: cut to an authored package camera, optionally with a look.
+                let cut: super::office::controller::CameraCut = serde_json::from_value(value.clone())
+                    .map_err(|e| Error::Execution(format!("camera_view: {e}")))?;
+                if cut.view.is_empty() {
+                    return Err(Error::Execution("camera_view needs a \"view\"".into()));
+                }
+                self.renderer.office_command(super::office::controller::OfficeCommand::CameraCut(cut));
+                Ok(true)
+            }
             Some("face_mask") => {
                 // Display only: shows or hides the avatar's removable mask.
                 let worn = value["worn"].as_bool()
@@ -751,7 +768,9 @@ impl CcRenderNode {
                     .map(RendererInput::Office)
             }
             "barge_in" => Some(RendererInput::BargeIn),
-            // Audio clock + emotion silently ignored — see TODO above.
+            // EmotionExtractorNode tags: the idle face's mood.
+            "emotion" => v["emoji"].as_str().map(|e| RendererInput::Emotion(e.to_string())),
+            // Audio clock silently ignored — see TODO above.
             _ => None,
         }
     }
@@ -786,6 +805,7 @@ enum RendererInput {
     Blendshape(BlendshapeFrame),
     Skeletal(SkeletalPose),
     BargeIn,
+    Emotion(String),
     Office(super::office::controller::OfficeCommand),
 }
 
@@ -986,6 +1006,9 @@ impl AsyncStreamingNode for CcRenderNode {
                 self.renderer.push_skeletal_pose(Some(s));
             }
             Some(RendererInput::Office(cmd)) => self.renderer.office_command(cmd),
+            Some(RendererInput::Emotion(emoji)) => {
+                self.idle.lock().set_emotion(&emoji, std::time::Instant::now());
+            }
             Some(RendererInput::BargeIn) => {
                 // The live face (if any) takes the mouth back at once.
                 let face = self.faces.lock().barge();
@@ -1268,6 +1291,14 @@ impl AsyncStreamingNode for CcRenderNode {
                 }
                 started
             };
+            // The idle face (blinks, mood) is the live layer every tick: alone in silence,
+            // under the speech mouth while it plays.
+            if self.config.idle_face {
+                let now = std::time::Instant::now();
+                let live = self.idle.lock().pose(now);
+                let face = self.faces.lock().on_live(live, now);
+                self.renderer.push_pose(face);
+            }
 
             {
                 let frame_pts_us = tick.pts_us;
@@ -1317,7 +1348,7 @@ impl AsyncStreamingNode for CcRenderNode {
                 if let Some(f) = latest {
                     let frame_number = self.frame_counter.fetch_add(1, Ordering::AcqRel);
                     callback(RuntimeData::Video {
-                        pixel_data: f.pixels,
+                        pixel_data: f.pixels.into(),
                         width: f.width,
                         height: f.height,
                         format: PixelFormat::Rgba32,
@@ -1603,7 +1634,7 @@ impl AsyncStreamingNode for CcRenderNode {
                 "tick: emit V+A pair #{frame_number}: video_pts_us={frame_pts_us}, audio samples=…",
             );
             let video = RuntimeData::Video {
-                pixel_data: f.pixels,
+                pixel_data: f.pixels.into(),
                 width: f.width,
                 height: f.height,
                 format: PixelFormat::Rgba32,

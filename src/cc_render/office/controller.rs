@@ -65,9 +65,28 @@ fn duration() -> f32 {
 fn intensity() -> f32 {
     0.7
 }
+/// Display-only camera cut: an authored package view and optional look for close interior
+/// shots (the desk video call). Never motion input.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct CameraCut {
+    /// A camera id of the scene package (for example "webcam").
+    pub view: String,
+    #[serde(default)]
+    pub ev100: Option<f32>,
+    /// "agx", "aces", "tony", "blender" or "reinhard".
+    #[serde(default)]
+    pub tonemap: Option<String>,
+    /// [post saturation, contrast, lift].
+    #[serde(default)]
+    pub grade: Option<[f32; 3]>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum OfficeCommand {
+    /// Renderer-owned display state from the node's `camera_view` input.
+    #[serde(skip)]
+    CameraCut(CameraCut),
     /// Renderer-owned registration only; not deserializable from public commands.
     #[serde(skip)]
     InstallNativeSeatGeometry { geometry: std::sync::Arc<super::avatar_geometry::AvatarGeometry> },
@@ -325,6 +344,8 @@ pub struct OfficeController {
     held_since_ms: [Option<u64>; 2],
     /// Acquired world grip expressed relative to the body's heading at pickup.
     held_grip_rotations: [Option<Quat>; 2],
+    /// Latest display camera cut and its revision (display only).
+    pub camera_cut: Option<(u64, CameraCut)>,
 }
 impl Default for OfficeController {
     fn default() -> Self {
@@ -392,6 +413,7 @@ impl Default for OfficeController {
             articulation: Default::default(),
             held_since_ms: [None; 2],
             held_grip_rotations: [None; 2],
+            camera_cut: None,
             session,
             now: 0.,
             grab_commands: vec![],
@@ -596,6 +618,10 @@ impl OfficeController {
     }
     pub fn command(&mut self, command: OfficeCommand, world: &SceneState) {
         match command {
+            OfficeCommand::CameraCut(cut) => {
+                let revision = self.camera_cut.as_ref().map_or(1, |(revision, _)| revision + 1);
+                self.camera_cut = Some((revision, cut));
+            }
             OfficeCommand::InstallNativeSeatGeometry { geometry } => {
                 if self.native_seat.as_ref().is_some_and(|old| old.profile_identity() != geometry.profile_identity()) {
                     self.motion_error = Some("native seat calibration replacement rejected".into());

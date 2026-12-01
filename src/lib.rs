@@ -93,6 +93,9 @@ pub struct CcRenderManifestParams {
     /// When true, emit Video continuously once ready (skips A+V pairing
     /// and audio buffer drain). Used by live WebRTC pipelines.
     pub realtime_mode: bool,
+    /// Blinks and an emotion-tag resting expression as a live face layer
+    /// (`cc_render::idle_face`), for talking avatars with no camera-driven face.
+    pub idle_face: bool,
     /// Private deployment binding for authenticated renderer scene jobs.
     pub scene_key_file: Option<PathBuf>,
     pub scene_geometry_file: Option<PathBuf>,
@@ -121,6 +124,7 @@ impl Default for CcRenderManifestParams {
             cc5_materials: false,
             studio_lighting: true,
             realtime_mode: false,
+            idle_face: false,
             scene_key_file: None,
             scene_geometry_file: None,
             present: Default::default(),
@@ -155,6 +159,7 @@ fn build_node(params: CcRenderManifestParams) -> Result<CcRenderNode, String> {
         cc5_materials: params.cc5_materials,
         studio_lighting: params.studio_lighting,
         realtime_mode: params.realtime_mode,
+        idle_face: params.idle_face,
         scene_key_file: params.scene_key_file,
         scene_geometry_file: params.scene_geometry_file,
         present: params.present,
