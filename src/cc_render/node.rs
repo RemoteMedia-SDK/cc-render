@@ -889,16 +889,29 @@ enum RendererInput {
 }
 
 impl CcRenderNode {
-    /// Send one audio frame: through the emitter with the origin of the
-    /// speech it plays, so a turn's tag reaches the transport, or through
-    /// the tick's callback (unattributed) when the host has no emitter.
-    /// Every audio frame takes the same lane, so frames stay in order.
-    fn emit_audio(
+    /// Send one tick output: through the emitter with `origin` (for audio,
+    /// that of the speech it plays, so a turn's tag reaches the transport),
+    /// or through the tick's callback, unattributed, when the host has no
+    /// emitter or the emit is refused.
+    fn emit_out(
         &self,
         audio: RuntimeData,
         origin: Option<Arc<Origin>>,
         callback: &mut dyn FnMut(RuntimeData) -> Result<()>,
     ) -> Result<()> {
+        static LANE_LOGGED: AtomicBool = AtomicBool::new(false);
+        let speech = origin
+            .as_deref()
+            .is_some_and(|origin| origin.fields().contains_key("participant.turn_id"));
+        if speech && !LANE_LOGGED.swap(true, Ordering::Relaxed) {
+            tracing::info!(
+                target: "cc_render",
+                emitter = self.emitter.get().is_some(),
+                refused = self.emit_refused.load(Ordering::Relaxed),
+                fields = ?origin.as_deref().map(Origin::fields),
+                "speech audio leaves with its origin"
+            );
+        }
         let emitter = match self.emitter.get() {
             Some(emitter) if !self.emit_refused.load(Ordering::Relaxed) => emitter,
             _ => return callback(audio),
@@ -910,6 +923,15 @@ impl CcRenderNode {
         match emitter.try_emit_as(audio, origin) {
             Ok(()) => Ok(()),
             Err(TryEmitError::Full(audio)) | Err(TryEmitError::NotStarted(audio)) => {
+                static FALLBACK_LOGGED: AtomicU64 = AtomicU64::new(0);
+                let n = FALLBACK_LOGGED.fetch_add(1, Ordering::Relaxed);
+                if n.is_power_of_two() || n == 0 {
+                    tracing::warn!(
+                        target: "cc_render",
+                        fallbacks = n + 1,
+                        "emit full or not started: output leaves unattributed"
+                    );
+                }
                 callback(audio)
             }
             Err(TryEmitError::Rejected(audio, error)) => {
@@ -988,6 +1010,14 @@ impl CcRenderNode {
                 samples = samples.len() as u64,
             );
             *self.last_audio_recv_at.lock() = Some(std::time::Instant::now());
+            static INPUT_LOGGED: AtomicBool = AtomicBool::new(false);
+            if !INPUT_LOGGED.swap(true, Ordering::Relaxed) {
+                tracing::info!(
+                    target: "cc_render",
+                    origin = ?origin.as_deref().map(Origin::fields),
+                    "first speech audio input"
+                );
+            }
             self.audio_buf.lock().push_audio(
                 samples.as_slice(),
                 *sample_rate,
@@ -1233,8 +1263,22 @@ impl AsyncStreamingNode for CcRenderNode {
         &self,
         tick: Tick,
         _session_id: Option<String>,
-        mut callback: Box<dyn FnMut(RuntimeData) -> std::result::Result<(), Error> + Send>,
+        callback: Box<dyn FnMut(RuntimeData) -> std::result::Result<(), Error> + Send>,
     ) -> Result<()> {
+        // Every output of the tick leaves through the instance emitter, in
+        // order (openspec: add-speech-playout-pacing, D7): audio with the
+        // origin of the speech it plays (set in `next_origin` just before
+        // it), everything else with the participant of the last speech.
+        // The host refuses an emit while outputs handed to the tick's
+        // callback are still on their way out, so mixing the two lanes
+        // would push audio back onto the callback, untagged.
+        let mut raw = callback;
+        let idle = self.audio_buf.lock().idle_origin.clone();
+        let next_origin: parking_lot::Mutex<Option<Arc<Origin>>> = parking_lot::Mutex::new(None);
+        let mut callback = |data: RuntimeData| -> Result<()> {
+            let origin = next_origin.lock().take().or_else(|| idle.clone());
+            self.emit_out(data, origin, &mut *raw)
+        };
         // Gate emission on scene readiness. Bevy loads the GLB
         // asynchronously after spawn — frames produced before
         // `is_ready()` flips contain only the clear color (no avatar
@@ -1529,7 +1573,8 @@ impl AsyncStreamingNode for CcRenderNode {
                         arrival_ts_us: None,
                         metadata: Some(serde_json::json!({"speech_epoch":epoch})),
                     };
-                    self.emit_audio(audio, origin, &mut *callback)?;
+                    *next_origin.lock() = origin;
+                    callback(audio)?;
                     emitted += 1;
                 }
                 // Forward utterance boundaries only after their audio has played.
@@ -1829,7 +1874,8 @@ impl AsyncStreamingNode for CcRenderNode {
                     samples = samples.len() as u64,
                 );
             }
-            self.emit_audio(audio, audio_origin, &mut *callback)?;
+            *next_origin.lock() = audio_origin;
+            callback(audio)?;
             emitted += 1;
         }
         let total = self.frame_counter.load(Ordering::Relaxed);
