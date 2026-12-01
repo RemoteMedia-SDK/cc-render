@@ -871,6 +871,7 @@ pub(crate) const SMPL_BONE_AXES: [[f32; 3]; 22] = [
 /// ```
 #[derive(Resource, Default)]
 pub(crate) struct CC5BindRotations {
+    pub(super) soma: Option<super::soma::Skin>,
     pub captured: bool,
     /// Each mapped bone's own bind-pose local rotation.
     pub own_rest_local: [Quat; 22],
@@ -1683,6 +1684,12 @@ pub(crate) fn capture_cc5_bind_rotations(
     bind.rest_bone_lengths = std::array::from_fn(|i| {
         SMPL_PRIMARY_CHILD[i].map_or(0., |child| bone_world_pos[i].distance(bone_world_pos[child]))
     });
+    if let Some(path) = std::env::var_os("CC_SOMA_BIND") {
+        match super::soma::Skin::load(&path, &name_to_entity) {
+            Ok(skin) => bind.soma = Some(skin),
+            Err(error) => { tracing::error!("SOMA skin binding failed: {error}"); return; }
+        }
+    }
     bind.captured = true;
     tracing::info!(
         target: "cc_render",
@@ -1889,6 +1896,7 @@ pub(crate) fn apply_skeletal_pose(
         Some(frame) => SkeletalPose {
             stream: None,
             joint_quats: frame.q,
+            soma77: frame.soma77.clone(),
             root_pos: frame.root,
             pts_ms: last_pose.as_ref().map_or(0, |p| p.pts_ms),
         },
@@ -2220,6 +2228,11 @@ pub(crate) fn apply_skeletal_pose(
         }
     }
 
+    if !pose.soma77.is_empty() {
+        let Some(skin) = &bind.soma else { tracing::error!("Missing SOMA skin binding"); return };
+        skin.apply(&pose.soma77, &mut transforms);
+    }
+
     // ─── Root translation: write pelvis (CC_Base_Hip) parent-local pos.
     // delta_local = inv(pelvis_parent_chain_rest) * (pose_root - anchor)
     let delta_world = pose_root - anchor;
@@ -2237,7 +2250,7 @@ pub(crate) fn apply_skeletal_pose(
                     t.translation = local;
                     // What is displayed, for the hold's base pose and the recording.
                     if let Some(world) = world_motion.world_from_local(pelvis_entity, local) {
-                        let frame = super::clips::ClipFrame { q: pose.joint_quats, root: world.to_array() };
+                        let frame = super::clips::ClipFrame { q: pose.joint_quats, soma77: pose.soma77.clone(), root: world.to_array() };
                         let revision = pose.stream.as_ref().map(|s| s.generation_revision);
                         player.record(now_s, revision, pose.pts_ms, &frame);
                         player.last_display = Some(frame);

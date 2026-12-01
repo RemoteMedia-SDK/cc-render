@@ -39,6 +39,8 @@ const SPEECH_JAW_OPEN: f32 = 0.12;
 pub(crate) struct ClipFrame {
     /// 22 SMPL parent-local quaternions (x, y, z, w).
     pub q: [[f32; 4]; 22],
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub soma77: Vec<[f32; 4]>,
     /// World pelvis position (metres).
     pub root: [f32; 3],
 }
@@ -54,7 +56,9 @@ impl ClipFrame {
             *out = a.slerp(b, w).normalize().to_array();
         }
         let root = Vec3::from(self.root).lerp(Vec3::from(other.root), w).to_array();
-        ClipFrame { q, root }
+        let soma77 = self.soma77.iter().zip(&other.soma77)
+            .map(|(a,b)| Quat::from_array(*a).slerp(Quat::from_array(*b), w).to_array()).collect();
+        ClipFrame { q, root, soma77 }
     }
 
     /// `self` (the base pose) plus a clip's motion since its first frame (`from` → `to`), scaled by
@@ -70,7 +74,12 @@ impl ClipFrame {
         }
         let motion = Vec3::from(to.root) - Vec3::from(from.root);
         let root = (Vec3::from(self.root) + motion * w).to_array();
-        ClipFrame { q, root }
+        let soma77 = self.soma77.iter().zip(from.soma77.iter().zip(&to.soma77))
+            .map(|(base,(a,b))| {
+                let delta = Quat::from_array(*a).inverse() * Quat::from_array(*b);
+                (Quat::from_array(*base) * Quat::IDENTITY.slerp(delta.normalize(), w)).normalize().to_array()
+            }).collect();
+        ClipFrame { q, root, soma77 }
     }
 }
 
@@ -90,6 +99,11 @@ impl Clip {
             .map_err(|e| format!("clip {name}: {e}"))?;
         if frames.is_empty() {
             return Err(format!("clip {name}: no frames"));
+        }
+        if frames.iter().any(|f| f.soma77.len() != frames[0].soma77.len() ||
+            (!f.soma77.is_empty() && (f.soma77.len() != 77 || f.soma77.iter().any(|q|
+                (Quat::from_array(*q).length_squared() - 1.).abs() > 0.001 || !Quat::from_array(*q).is_finite())))) {
+            return Err(format!("clip {name}: malformed native SOMA poses"));
         }
         Ok(Self { name: name.to_owned(), frames })
     }
@@ -311,7 +325,7 @@ impl ClipPlayer {
     /// Append a displayed body-model frame to the recording, if one is open.
     pub fn record(&mut self, now: f32, revision: Option<u64>, pts_ms: u64, frame: &ClipFrame) {
         let Some(out) = self.recorder.as_mut() else { return };
-        let line = serde_json::json!({"t": now, "rev": revision, "pts": pts_ms, "q": frame.q, "root": frame.root});
+        let line = serde_json::json!({"t": now, "rev": revision, "pts": pts_ms, "q": frame.q, "soma77": &frame.soma77, "root": frame.root});
         if writeln!(out, "{line}").is_err() {
             self.recorder = None;
             return;
@@ -360,7 +374,7 @@ mod tests {
     fn frame(angle: f32, x: f32) -> ClipFrame {
         let mut q = [[0.0, 0.0, 0.0, 1.0]; 22];
         q[3] = Quat::from_rotation_x(angle).to_array();
-        ClipFrame { q, root: [x, 0.5, 0.0] }
+        ClipFrame { q, soma77: Vec::new(), root: [x, 0.5, 0.0] }
     }
 
     fn clip(frames: Vec<ClipFrame>) -> Clip {

@@ -37,6 +37,7 @@ pub struct ArkitPose {
 /// rotations alone produce visually correct wave/sit/point/dance.
 #[derive(Debug, Clone)]
 pub struct SkeletalPose {
+    pub soma77: Vec<[f32; 4]>,
     pub stream: Option<super::office::timeline::StreamIdentity>,
     /// 22 parent-local quaternions in SMPL_22_NAMES order.
     pub joint_quats: [[f32; 4]; 22],
@@ -56,7 +57,8 @@ impl SkeletalPose {
         if self.root_pos.iter().any(|x| !x.is_finite()) {
             return None;
         }
-        for q in &mut self.joint_quats {
+        if !self.soma77.is_empty() && self.soma77.len() != 77 { return None; }
+        for q in self.joint_quats.iter_mut().chain(&mut self.soma77) {
             let norm = q.iter().map(|x| x * x).sum::<f32>().sqrt();
             if !norm.is_finite() || norm < 1e-4 {
                 return None;
@@ -73,6 +75,7 @@ impl SkeletalPose {
     pub fn rest() -> Self {
         Self {
             joint_quats: [[0.0, 0.0, 0.0, 1.0]; 22],
+            soma77: Vec::new(),
             stream: None,
             root_pos: [0.0, 0.0, 0.0],
             pts_ms: 0,

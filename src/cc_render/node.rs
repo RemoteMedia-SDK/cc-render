@@ -869,7 +869,13 @@ impl CcRenderNode {
         } else {
             root.unwrap_or([0.; 3])
         };
+        let soma77 = match v.get("soma77") {
+            Some(value) => serde_json::from_value::<Vec<[f32; 4]>>(value.clone()).ok()?,
+            None => Vec::new(),
+        };
+        if stream.as_ref().is_some_and(|s| s.skeleton_id == "soma77") && soma77.len() != 77 { return None; }
         SkeletalPose {
+            soma77,
             joint_quats: serde_json::from_value(v.get("joint_quats_xyzw")?.clone()).ok()?,
             root_pos,
             stream,
