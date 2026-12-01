@@ -102,6 +102,14 @@ def main():
         {'id': 'call_key_light', 'position': [1.2, 1.7, -2.6], 'color_srgb': [1.0, 0.94, 0.86],
          'lumens': 900.0, 'range_m': 3.2, 'radius_m': 0.35, 'shadows': False, 'diffuser': None},
     ]
+    # The caller's webcam on the desk monitor. The room GLB's "Workspace detail monitor screen"
+    # is a 4 mm slab centred at (1.674, 1.20, -3.15) whose front face (x = 1.672, 0.692 x 0.390 m)
+    # faces the chair; its UVs are a cube unwrap, so the picture is a quad 1.5 mm in front of it,
+    # leaving a thin black edge. About the luminance of an office monitor.
+    scene['video_screens'] = [
+        {'id': 'workspace_monitor', 'center': [1.6705, 1.2, -3.15], 'normal': [-1.0, 0.0, 0.0],
+         'size_m': [0.68, 0.38], 'luminance_nits': 200.0},
+    ]
     out = SCENE / 'scene-desk-call.json'
     out.write_text(json.dumps(scene, indent=2) + '\n')
     print('wrote', out)

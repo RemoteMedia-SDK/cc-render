@@ -176,6 +176,9 @@ impl CcRenderNodeFactory {
     /// Authored outputs for in-process hosts to negotiate media before SDP.
     pub fn output_schema() -> remotemedia_plugin_sdk::traits::schema::NodeSchema {
         use remotemedia_plugin_sdk::traits::schema::{NodeSchema, RuntimeDataType};
+        // Decoded remote video is also taken (the scene's video screens), but is not declared:
+        // the WebRTC host plans a node that accepts the kind it produces as a pass-through and
+        // would announce no outbound avatar video.
         NodeSchema::new("CcRenderNode")
             .accepts([RuntimeDataType::Audio, RuntimeDataType::Json, RuntimeDataType::Text])
             .produces([RuntimeDataType::Video, RuntimeDataType::Audio, RuntimeDataType::Json])
@@ -235,6 +238,15 @@ mod params_tests {
         assert_eq!(o.margin, 24);
         assert_eq!(p.quality, Some(RenderQuality::Medium));
         assert!(serde_json::from_str::<CcRenderManifestParams>(r#"{"quality":"ultra"}"#).is_err());
+    }
+
+    #[test]
+    fn schema_keeps_the_avatar_video_an_outbound_stream() {
+        // A host plans a video output only for a node producing video it does not accept.
+        use remotemedia_plugin_sdk::traits::schema::RuntimeDataType;
+        let schema = CcRenderNodeFactory::output_schema();
+        assert!(schema.produces.contains(&RuntimeDataType::Video));
+        assert!(!schema.accepts.contains(&RuntimeDataType::Video));
     }
 
     #[test]

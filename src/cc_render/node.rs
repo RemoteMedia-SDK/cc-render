@@ -953,6 +953,32 @@ impl CcRenderNode {
         }
     }
 
+    /// The call's remote video (a decoded `Rgba32` frame) goes to the scene's video screens.
+    /// Display only: it touches no motion, speech or output timing. `true` when `data` is video.
+    fn accept_screen_video(&self, data: &RuntimeData) -> bool {
+        let RuntimeData::Video { pixel_data, width, height, format, .. } = data else {
+            return false;
+        };
+        // A decoder that has no picture yet passes an empty frame.
+        if *width == 0 || *height == 0 {
+            return true;
+        }
+        if *format != PixelFormat::Rgba32 || pixel_data.len() != *width as usize * *height as usize * 4 {
+            static WARNED: AtomicBool = AtomicBool::new(false);
+            if !WARNED.swap(true, Ordering::Relaxed) {
+                tracing::warn!(target: "cc_render", ?format, width, height, bytes = pixel_data.len(),
+                    "video screen input must be decoded Rgba32; dropping frames");
+            }
+            return true;
+        }
+        self.renderer.screen_frame(Arc::new(super::renderer::ScreenFrame {
+            width: *width,
+            height: *height,
+            rgba: pixel_data.as_slice().to_vec(),
+        }));
+        true
+    }
+
     /// One input. `origin` is the input's (participant, turn and chunk);
     /// audio keeps it until it is played.
     async fn process_input<F>(
@@ -979,6 +1005,9 @@ impl CcRenderNode {
             }
             _ => data,
         };
+        if self.accept_screen_video(&data) {
+            return Ok(0);
+        }
         match self.accept_motion_control(&data) {
             Ok(true) => return Ok(0),
             Ok(false) => {}
@@ -1979,8 +2008,12 @@ mod realtime_speech_tests {
         commands: parking_lot::Mutex<Vec<super::super::office::controller::OfficeCommand>>,
         huds: parking_lot::Mutex<Vec<Option<super::super::office::home_hud::HomeHud>>>,
         masks: parking_lot::Mutex<Vec<bool>>,
+        screens: parking_lot::Mutex<Vec<(u32, u32)>>,
     }
     impl Renderer for MockRenderer {
+        fn screen_frame(&self, frame: Arc<super::super::renderer::ScreenFrame>) {
+            self.screens.lock().push((frame.width, frame.height));
+        }
         fn home_hud(&self, hud: Option<super::super::office::home_hud::HomeHud>) {
             self.huds.lock().push(hud);
         }
@@ -2160,6 +2193,25 @@ mod realtime_speech_tests {
         assert_eq!(*renderer.masks.lock(), [false, true]);
         assert!(node.motion_driver.lock().current_goal().is_none());
         assert!(renderer.commands.lock().is_empty() && renderer.skeletal.lock().is_empty());
+    }
+
+    #[test]
+    fn remote_video_reaches_the_screens_only() {
+        let renderer = Arc::new(MockRenderer::default());
+        let node = CcRenderNode::with_renderer(CcRenderConfig::default(), renderer.clone());
+        let video = |width: u32, height: u32, format: PixelFormat, bytes: usize| RuntimeData::Video {
+            pixel_data: vec![0u8; bytes].into(), width, height, format, codec: None, frame_number: 1,
+            timestamp_us: 0, is_keyframe: false, stream_id: None, arrival_ts_us: None,
+        };
+        assert!(node.accept_screen_video(&video(4, 2, PixelFormat::Rgba32, 32)));
+        // Empty decoder output, undecoded and mis-sized frames are consumed, not shown.
+        assert!(node.accept_screen_video(&video(0, 0, PixelFormat::Unspecified, 0)));
+        assert!(node.accept_screen_video(&video(4, 2, PixelFormat::Encoded, 9)));
+        assert!(node.accept_screen_video(&video(4, 2, PixelFormat::Rgba32, 31)));
+        assert!(!node.accept_screen_video(&RuntimeData::Json(serde_json::json!({"kind":"face_mask","worn":true}))));
+        assert_eq!(*renderer.screens.lock(), [(4, 2)]);
+        assert!(renderer.commands.lock().is_empty() && renderer.skeletal.lock().is_empty() && renderer.poses.lock().is_empty());
+        assert!(node.motion_driver.lock().current_goal().is_none());
     }
 
     fn node_with_pending_scene() -> (CcRenderNode, serde_json::Value) {
