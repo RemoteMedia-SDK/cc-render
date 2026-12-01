@@ -14,7 +14,10 @@ from pathlib import Path
 
 SCENE = Path(__file__).resolve().parents[2] / 'scenes/toronto_condo'
 NODE = 'Workspace detail curved upholstered desk chair'
-PULL_BACK_M = 0.33          # chair origin 0.58 -> 0.25; ~0.67 m between seat front and desk edge
+# Chair origin 0.58 -> 0.03; ~0.89 m between seat front and desk edge. At 0.33 m (~0.67 m) the
+# approach point sat in a slot 0.29 m from the seat and 0.38 m from the desk; the planned walk in
+# came within 0.22 m of furniture and the body model raised her left arm into it (motion journal).
+PULL_BACK_M = 0.55
 SEAT_TOP_M = 0.4875         # seat box centre 0.445 + half height 0.0425
 SEAT_FRONT_M = 0.255        # seat front edge, object-local +z from the chair origin
 PELVIS_ABOVE_SEAT_M = 0.14  # as in the starter chair (pelvis 0.60, seat top 0.46)
@@ -70,7 +73,7 @@ def main():
     # Laptop-style webcam on top of the monitor (housing top y 1.415, screen face x ~1.55),
     # aimed at a seated head over the re-placed chair.
     scene['cameras'].append({'id': 'webcam', 'position': [1.53, 1.42, -3.15],
-                             'look_at': [0.34, 1.12, -3.19], 'fov_deg': 40.0})
+                             'look_at': [0.12, 1.12, -3.19], 'fov_deg': 40.0})
     # Call lighting. The desk lamp (240 lm, behind the monitor) leaves a seated face dark at the
     # clear-weather exposure. A soft cool glow from the screen, as during a video call, plus a
     # soft warm-neutral key above and beside the webcam (a ring light or window bounce).
