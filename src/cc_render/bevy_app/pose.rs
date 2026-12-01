@@ -1776,7 +1776,7 @@ pub(crate) fn apply_skeletal_pose(
     hand_clamp: Option<Res<super::hand_clamp::HandClampResource>>,
     call: Option<Res<super::camera_cut::CameraCutActive>>,
     time: Res<Time>,
-    mut held_since: Local<Option<f32>>,
+    mut player: ResMut<super::clips::ClipPlayer>,
 ) {
     if !bind.captured {
         return;
@@ -1788,20 +1788,24 @@ pub(crate) fn apply_skeletal_pose(
     let hold_enabled = std::env::var("CC_CALL_BODY_HOLD").map_or(true, |v| v != "0");
     let now_s = time.elapsed_secs();
     if call.as_ref().is_some_and(|c| c.0) && hold_enabled {
-        held_since.get_or_insert(now_s);
+        player.held_since.get_or_insert(now_s);
     } else {
-        *held_since = None;
+        player.held_since = None;
     }
-    let holding = held_since.is_some_and(|since| now_s - since >= CALL_HOLD_SETTLE_S) && last_pose.is_some();
+    let holding = player.held_since.is_some_and(|since| now_s - since >= CALL_HOLD_SETTLE_S)
+        && player.last_display.is_some();
 
     *tick += 1;
     let (new_pose, cleared) = world_motion.receive(&rx.0);
-    if world_motion.native_rejected() {
+    // A recorded clip, or the held base pose with seated clips over it (`clips`), shows instead
+    // of the body model, which keeps running underneath.
+    let clip_frame = player.display(now_s, holding);
+    if clip_frame.is_none() && world_motion.native_rejected() {
         // The rejected candidate was never displayed. Keep the last committed
         // transforms and paused clock; do not enter the legacy neutral reset.
         return;
     }
-    if world_motion.failed() {
+    if clip_frame.is_none() && world_motion.failed() {
         // Source validation normally rejects a bad block before playback. If
         // the CC5 FK guard catches a retarget/contact defect instead, stop
         // replaying the unsafe cached pose and restore a known neutral rig.
@@ -1859,7 +1863,7 @@ pub(crate) fn apply_skeletal_pose(
         }
     }
 
-    if cleared {
+    if cleared && clip_frame.is_none() {
         tracing::debug!(
             target: "timing",
             stage = "bevy_apply_skel",
@@ -1877,18 +1881,29 @@ pub(crate) fn apply_skeletal_pose(
         return;
     }
 
-    if let Some(p) = new_pose.filter(|_| !holding) {
+    if let Some(p) = new_pose {
         *last_pose = Some(p);
     }
 
-    let Some(mut pose) = last_pose.clone() else {
-        tracing::debug!(
-            target: "timing",
-            stage = "bevy_apply_skel",
-            pts_ms = -1_i64,
-            mode = "none",
-        );
-        return;
+    let mut pose = match &clip_frame {
+        Some(frame) => SkeletalPose {
+            stream: None,
+            joint_quats: frame.q,
+            root_pos: frame.root,
+            pts_ms: last_pose.as_ref().map_or(0, |p| p.pts_ms),
+        },
+        None => {
+            let Some(pose) = last_pose.clone() else {
+                tracing::debug!(
+                    target: "timing",
+                    stage = "bevy_apply_skel",
+                    pts_ms = -1_i64,
+                    mode = "none",
+                );
+                return;
+            };
+            pose
+        }
     };
     if holding {
         breathe(&mut pose, now_s);
@@ -2211,9 +2226,22 @@ pub(crate) fn apply_skeletal_pose(
     let delta_local = bind.parent_chain_rest[0].inverse() * delta_world;
     if let Some(pelvis_entity) = bind.entities[0] {
         if let Ok(mut t) = transforms.get_mut(pelvis_entity) {
-            if pose.stream.is_some() {
+            if let Some(frame) = &clip_frame {
+                // Recorded frames carry the displayed (already resolved) world position.
+                if let Some(local) = world_motion.local_from_world(pelvis_entity, Vec3::from(frame.root)) {
+                    t.translation = local;
+                }
+                player.last_display = Some(frame.clone());
+            } else if pose.stream.is_some() {
                 if let Some(local) = world_motion.root_translation(pelvis_entity, &pose) {
                     t.translation = local;
+                    // What is displayed, for the hold's base pose and the recording.
+                    if let Some(world) = world_motion.world_from_local(pelvis_entity, local) {
+                        let frame = super::clips::ClipFrame { q: pose.joint_quats, root: world.to_array() };
+                        let revision = pose.stream.as_ref().map(|s| s.generation_revision);
+                        player.record(now_s, revision, pose.pts_ms, &frame);
+                        player.last_display = Some(frame);
+                    }
                 }
             } else {
                 t.translation = bind.pelvis_rest_translation + delta_local;
@@ -2568,6 +2596,22 @@ pub(crate) fn capture_face_bones(
     );
 }
 
+/// World rotation of `entity`'s parent from this frame's local transforms. `GlobalTransform` still
+/// holds last frame's propagation, so a parent the body pose (or an earlier face-pass write, such as
+/// the neck before the head) changed this frame would otherwise be stale: bones placed against it
+/// land off by that frame's motion, and controllers that measure the result chase the error.
+fn fresh_parent_rotation(entity: Entity, transforms: &Query<&mut Transform>, parents: &Query<&Parent>) -> Quat {
+    let mut rotation = Quat::IDENTITY;
+    let mut next = parents.get(entity).ok().map(|p| p.get());
+    while let Some(ancestor) = next {
+        if let Ok(t) = transforms.get(ancestor) {
+            rotation = t.rotation * rotation;
+        }
+        next = parents.get(ancestor).ok().map(|p| p.get());
+    }
+    rotation.normalize()
+}
+
 /// Seconds after a call camera cut before the body holds its seated pose (the sit settles first).
 const CALL_HOLD_SETTLE_S: f32 = 1.5;
 
@@ -2642,14 +2686,6 @@ pub(crate) fn apply_arkit_face_bones(
         (Some(l), Some(r)) => (l - r).reject_from(Vec3::Y).try_normalize(),
         _ => None,
     };
-    let parent_rot = |bone: Entity| {
-        parents
-            .get(bone)
-            .ok()
-            .and_then(|p| globals.get(p.get()).ok())
-            .map(|g| g.compute_transform().rotation)
-            .unwrap_or(Quat::IDENTITY)
-    };
 
     // ─── Head + neck (performer head rotation) ──────────────────────
     //
@@ -2686,7 +2722,7 @@ pub(crate) fn apply_arkit_face_bones(
         };
         for (bone, rest, share) in [(face.neck, face.neck_rest, 0.4), (face.head, face.head_rest, 0.6)] {
             let Some(bone) = bone else { continue };
-            let parent_rot = parent_rot(bone);
+            let parent_rot = fresh_parent_rotation(bone, &transforms, &parents);
             if let Ok(mut t) = transforms.get_mut(bone) {
                 t.rotation = (parent_rot.inverse() * world(share) * parent_rot) * rest;
             }
@@ -2746,7 +2782,8 @@ pub(crate) fn apply_arkit_face_bones(
         };
         for (bone, rest, share) in [(face.neck, face.neck_rest, 0.4), (face.head, face.head_rest, 0.6)] {
             let Some(bone) = bone else { continue };
-            let parent = parent_rot(bone);
+            // The neck is written first; the head's parent rotation must include it.
+            let parent = fresh_parent_rotation(bone, &transforms, &parents);
             if let Ok(mut t) = transforms.get_mut(bone) {
                 t.rotation = (parent.inverse() * world(share) * parent) * rest;
             }
@@ -2775,7 +2812,7 @@ pub(crate) fn apply_arkit_face_bones(
     // bind's 90°-Z rotation scrambles the bone's local axes; the
     // character's axes are expressed in that frame.
     if let Some(jaw_e) = face.jaw_root {
-        let to_parent = parent_rot(jaw_e).inverse();
+        let to_parent = fresh_parent_rotation(jaw_e, &transforms, &parents).inverse();
         if let Ok(mut t) = transforms.get_mut(jaw_e) {
             let pinned: Option<f32> = std::env::var("CC_FACE_JAW_PIN")
                 .ok()
@@ -2862,12 +2899,13 @@ pub(crate) fn apply_arkit_face_bones(
     // the avatar's left, as the head's yaw does, so a look toward her
     // right (left eye "in", right eye "out") is negative. Composed as
     // `delta * bind` to be axis-independent of each eye's bind.
-    let eye_pitch = |bone: Entity, up_dn: f32, max: f32| match eye_side {
-        Some(side) => Quat::from_axis_angle((parent_rot(bone).inverse() * side).normalize(), -up_dn * max),
+    // `parent`: the eye's parent world rotation this frame (`fresh_parent_rotation`).
+    let eye_pitch = |parent: Quat, up_dn: f32, max: f32| match eye_side {
+        Some(side) => Quat::from_axis_angle((parent.inverse() * side).normalize(), -up_dn * max),
         None => Quat::from_rotation_x(up_dn * max),
     };
-    let eye_yaw = |bone: Entity, right: f32, max: f32| match eye_side {
-        Some(_) => Quat::from_axis_angle((parent_rot(bone).inverse() * Vec3::Y).normalize(), -right * max),
+    let eye_yaw = |parent: Quat, right: f32, max: f32| match eye_side {
+        Some(_) => Quat::from_axis_angle((parent.inverse() * Vec3::Y).normalize(), -right * max),
         None => Quat::from_rotation_y(right * max),
     };
     let max_eye = std::env::var("CC_FACE_EYE_DEG")
@@ -2912,27 +2950,31 @@ pub(crate) fn apply_arkit_face_bones(
     let left_gaze = gaze_angles(face.l_eye);
     let right_gaze = gaze_angles(face.r_eye);
     if let (Some(le), Some((pitch, yaw))) = (face.l_eye, left_gaze) {
+        let parent = fresh_parent_rotation(le, &transforms, &parents);
         if let Ok(mut t) = transforms.get_mut(le) {
-            t.rotation = eye_pitch(le, pitch, 1.0) * eye_yaw(le, yaw, 1.0) * face.l_eye_rest;
+            t.rotation = eye_pitch(parent, pitch, 1.0) * eye_yaw(parent, yaw, 1.0) * face.l_eye_rest;
         }
     }
     if let (Some(re), Some((pitch, yaw))) = (face.r_eye, right_gaze) {
+        let parent = fresh_parent_rotation(re, &transforms, &parents);
         if let Ok(mut t) = transforms.get_mut(re) {
-            t.rotation = eye_pitch(re, pitch, 1.0) * eye_yaw(re, yaw, 1.0) * face.r_eye_rest;
+            t.rotation = eye_pitch(parent, pitch, 1.0) * eye_yaw(parent, yaw, 1.0) * face.r_eye_rest;
         }
     }
     if let Some(le) = face.l_eye.filter(|_| left_gaze.is_none()) {
+        let parent = fresh_parent_rotation(le, &transforms, &parents);
         if let Ok(mut t) = transforms.get_mut(le) {
             let up_dn = pin_pitch.unwrap_or_else(|| w("eyeLookUpLeft") - w("eyeLookDownLeft"));
             // For the LEFT eye, "look in" is toward the avatar's right
             // (opposite of "look out"). Both eyes share the yaw pin
             // (positive = both eyes look avatar-right).
             let in_out = pin_yaw.unwrap_or_else(|| w("eyeLookInLeft") - w("eyeLookOutLeft"));
-            let delta = eye_pitch(le, up_dn, max_eye) * eye_yaw(le, in_out, max_eye);
+            let delta = eye_pitch(parent, up_dn, max_eye) * eye_yaw(parent, in_out, max_eye);
             t.rotation = delta * face.l_eye_rest;
         }
     }
     if let Some(re) = face.r_eye.filter(|_| right_gaze.is_none()) {
+        let parent = fresh_parent_rotation(re, &transforms, &parents);
         if let Ok(mut t) = transforms.get_mut(re) {
             let up_dn = pin_pitch.unwrap_or_else(|| w("eyeLookUpRight") - w("eyeLookDownRight"));
             // RIGHT eye mirrors: "look in" toward avatar's left, so the
@@ -2940,7 +2982,7 @@ pub(crate) fn apply_arkit_face_bones(
             let in_out = pin_yaw
                 .map(|y| -y)
                 .unwrap_or_else(|| w("eyeLookOutRight") - w("eyeLookInRight"));
-            let delta = eye_pitch(re, up_dn, max_eye) * eye_yaw(re, in_out, max_eye);
+            let delta = eye_pitch(parent, up_dn, max_eye) * eye_yaw(parent, in_out, max_eye);
             t.rotation = delta * face.r_eye_rest;
         }
     }

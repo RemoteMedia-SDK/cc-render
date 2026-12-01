@@ -538,6 +538,12 @@ impl WorldMotion<'_, '_> {
             }
         }
         let position = resolved?;
+        self.local_from_world(pelvis, position)
+    }
+
+    /// A world-space pelvis position as the pelvis's parent-local translation (recorded clips
+    /// carry the displayed, already resolved world position).
+    pub fn local_from_world(&self, pelvis: Entity, position: Vec3) -> Option<Vec3> {
         let parent = self.parents.get(pelvis).ok()?;
         Some(
             self.globals
@@ -547,5 +553,11 @@ impl WorldMotion<'_, '_> {
                 .inverse()
                 .transform_point3(position),
         )
+    }
+
+    /// The world position of a parent-local pelvis translation (for recording what is displayed).
+    pub fn world_from_local(&self, pelvis: Entity, local: Vec3) -> Option<Vec3> {
+        let parent = self.parents.get(pelvis).ok()?;
+        Some(self.globals.get(parent.get()).ok()?.affine().transform_point3(local))
     }
 }

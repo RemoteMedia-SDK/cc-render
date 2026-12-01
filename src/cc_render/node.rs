@@ -608,6 +608,16 @@ impl CcRenderNode {
                 self.renderer.office_command(super::office::controller::OfficeCommand::CameraCut(cut));
                 Ok(true)
             }
+            Some("play_clip") => {
+                // Display only: play a recorded body clip (`bevy_app::clips`), e.g. the intro.
+                let request: super::office::controller::ClipRequest = serde_json::from_value(value.clone())
+                    .map_err(|e| Error::Execution(format!("play_clip: {e}")))?;
+                if request.clip.is_empty() {
+                    return Err(Error::Execution("play_clip needs a \"clip\"".into()));
+                }
+                self.renderer.office_command(super::office::controller::OfficeCommand::PlayClip(request));
+                Ok(true)
+            }
             Some("face_mask") => {
                 // Display only: shows or hides the avatar's removable mask.
                 let worn = value["worn"].as_bool()

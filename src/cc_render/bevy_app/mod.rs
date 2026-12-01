@@ -4,6 +4,7 @@ pub(super) mod assets;
 pub(super) mod camera;
 pub(super) mod capture;
 mod camera_cut;
+mod clips;
 mod face_mask;
 pub(super) mod gpu_select;
 mod hud;
@@ -618,6 +619,7 @@ pub(super) fn run(
     .add_systems(Update, hud::update_home_hud);
     face_mask::plugin(&mut app, face_mask_rx);
     camera_cut::install(&mut app);
+    clips::install(&mut app);
     app.add_systems(
         Update,
         (
