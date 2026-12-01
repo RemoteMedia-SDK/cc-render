@@ -12,8 +12,11 @@ fn spawn(mut commands: Commands, package: Res<ScenePackage>, assets: Res<AssetSe
     let mut registry = registry.expect("package props require physics");
     for prop in &package.props {
         let entity = spawn_body(&mut commands, prop);
-        commands.spawn((SceneRoot(assets.load(format!("scene://{}#Scene0", prop.geometry))),
-            Transform::default())).set_parent(entity);
+        // A prop that moves a baked environment node has no geometry of its own.
+        if prop.moves_node.is_none() {
+            commands.spawn((SceneRoot(assets.load(format!("scene://{}#Scene0", prop.geometry))),
+                Transform::default())).set_parent(entity);
+        }
         if prop.object.dynamic { registry.by_id.insert(prop.object.id.clone(), entity); }
     }
 }

@@ -46,6 +46,11 @@ pub struct NavigationCapture {
     prompt_report: std::path::PathBuf,
     caddy: Option<super::caddy_recording::CaddyTask>,
     caddy_report: std::path::PathBuf,
+    /// CC_CONDO_AFTER_NAV_SIT=1: after navigation to the target completes, sit on it (v3 `sit`).
+    sit_after: bool,
+    sit_submitted: bool,
+    /// CC_CONDO_CUT: a `camera_view` message (JSON) sent once the sit completes.
+    cut_after_sit: Option<Value>,
 }
 
 fn ingest(runtime: &tokio::runtime::Runtime, node: &CcRenderNode, value: Value) -> anyhow::Result<()> {
@@ -79,6 +84,18 @@ impl NavigationCapture {
         let prompt = super::prompt_recording::TimedPrompt::from_env()?;
         let caddy = super::caddy_recording::CaddyTask::from_env(&serde_json::to_value(renderer.scene_state())?)?;
         anyhow::ensure!(prompt.is_none() || caddy.is_none(), "choose timed prompt or caddy task");
+        let sit_after = std::env::var("CC_CONDO_AFTER_NAV_SIT").as_deref() == Ok("1");
+        anyhow::ensure!(!sit_after || (prompt.is_none() && caddy.is_none()),
+            "sitting after navigation excludes the timed prompt and caddy task");
+        let cut_after_sit = match std::env::var("CC_CONDO_CUT") {
+            Ok(text) => {
+                let mut cut: Value = serde_json::from_str(&text)?;
+                cut["kind"] = json!("camera_view");
+                anyhow::ensure!(sit_after, "CC_CONDO_CUT applies after sitting (CC_CONDO_AFTER_NAV_SIT=1)");
+                Some(cut)
+            }
+            Err(_) => None,
+        };
         anyhow::ensure!(std::env::var_os("CC_CONDO_NATIVE_PACKETS").is_none(), "navigation and packet replay are exclusive");
         let mut socket = BufReader::new(UnixStream::connect(std::env::var("ARDY_SOCKET")?)?);
         socket.get_ref().set_read_timeout(Some(Duration::from_secs(120)))?;
@@ -88,6 +105,9 @@ impl NavigationCapture {
         let renderer = Arc::new(CaptureRenderer { inner: renderer, frames: Default::default() });
         let node = CcRenderNode::with_renderer(CcRenderConfig {
             glb_path: avatar.into(), scene_key_file: Some(std::env::var("CC_CONDO_SCENE_KEY")?.into()),
+            // Native seat geometry (the calibration's renderer-geometry.json) enables `sit`, as
+            // the managed ARDY launcher provides it to the live CcRenderNode.
+            scene_geometry_file: std::env::var_os("CC_CONDO_SCENE_GEOMETRY").map(Into::into),
             ..Default::default()
         }, renderer.clone());
         let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
@@ -102,7 +122,7 @@ impl NavigationCapture {
             goals: File::create(out.join("navigation-goals.ndjson"))?, target,
             session: format!("{}-731", out.file_name().unwrap().to_string_lossy()), submitted:false,
             ticks:0, started:Instant::now(), prompt, prompt_report:out.join("prompt-duration.json"),
-            caddy, caddy_report:out.join("caddy-task.json") };
+            caddy, caddy_report:out.join("caddy-task.json"), sit_after, sit_submitted:false, cut_after_sit };
         this.goal(1, 0, 2, json!({"description":"A person stands relaxed in the room."}))?;
         Ok(Some(this))
     }
@@ -168,6 +188,25 @@ impl NavigationCapture {
 
     fn observe_event(&mut self, value:Value) -> anyhow::Result<()> {
         writeln!(self.events, "{value}")?;
+        if value["kind"] == "motion_goal_status" && value["status"] == "completed"
+            && value["goal"]["goal"]["operation"] == "sit" && value["goal"]["session_id"] == self.session.as_str() {
+            if let Some(cut) = self.cut_after_sit.take() {
+                writeln!(self.events, "{}", json!({"kind":"camera_cut_sent", "cut":cut}))?;
+                ingest(&self.runtime, &self.node, cut)?;
+            }
+        }
+        if self.sit_after && !self.sit_submitted {
+            let goal = &value["goal"];
+            if value["kind"] == "motion_goal_status" && value["status"] == "completed"
+                && goal["session_id"] == self.session.as_str() && goal["generation_revision"] == 2
+                && goal["goal"]["operation"] == "navigate" && goal["goal"]["target_id"] == self.target.as_str() {
+                if let Some(pts) = value["displayed_pts_ms"].as_u64() {
+                    self.sit_submitted = true;
+                    let target = self.target.clone();
+                    self.goal(3, pts, 3, json!({"operation":"sit", "target_id":target}))?;
+                }
+            }
+        }
         let next = self.prompt.as_mut().and_then(|p| p.observe(&value, &self.session, &self.target));
         if let Some((revision, pts, description)) = next {
             self.goal(revision, pts, 2, json!({"description":description}))?;

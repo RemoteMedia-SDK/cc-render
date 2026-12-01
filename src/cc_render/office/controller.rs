@@ -65,9 +65,48 @@ fn duration() -> f32 {
 fn intensity() -> f32 {
     0.7
 }
+/// Display-only camera cut: an authored package view and optional look for close interior
+/// shots (the desk video call). Never motion input.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct CameraCut {
+    /// A camera id of the scene package (for example "webcam").
+    pub view: String,
+    #[serde(default)]
+    pub ev100: Option<f32>,
+    /// "agx", "aces", "tony", "blender" or "reinhard".
+    #[serde(default)]
+    pub tonemap: Option<String>,
+    /// [post saturation, contrast, lift].
+    #[serde(default)]
+    pub grade: Option<[f32; 3]>,
+}
+
+/// Play a recorded body clip (`bevy_app::clips`) by name, for example the "intro" walk to the
+/// desk. Display only: the clip replaces the body model's output while it plays.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct ClipRequest {
+    pub clip: String,
+}
+
+/// The latest requested clip as the renderer plays it, reported in the office snapshot.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct ClipStatus {
+    pub clip: String,
+    pub revision: u64,
+    /// "playing", "done", or "missing" (no such clip in the library).
+    pub state: String,
+    pub duration_ms: u64,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum OfficeCommand {
+    /// Renderer-owned display state from the node's `camera_view` input.
+    #[serde(skip)]
+    CameraCut(CameraCut),
+    /// Renderer-owned display state from the node's `play_clip` input.
+    #[serde(skip)]
+    PlayClip(ClipRequest),
     /// Renderer-owned registration only; not deserializable from public commands.
     #[serde(skip)]
     InstallNativeSeatGeometry { geometry: std::sync::Arc<super::avatar_geometry::AvatarGeometry> },
@@ -219,6 +258,9 @@ pub struct OfficeSnapshot {
     pub grasps: Vec<super::hand::GraspReport>,
     pub support_object: Option<String>,
     pub homes: std::collections::BTreeMap<String, [f32; 7]>,
+    /// The latest recorded-clip playback (`play_clip`), if any.
+    #[serde(default)]
+    pub clip: Option<ClipStatus>,
 }
 #[derive(Clone, Debug)]
 struct Active {
@@ -325,6 +367,12 @@ pub struct OfficeController {
     held_since_ms: [Option<u64>; 2],
     /// Acquired world grip expressed relative to the body's heading at pickup.
     held_grip_rotations: [Option<Quat>; 2],
+    /// Latest display camera cut and its revision (display only).
+    pub camera_cut: Option<(u64, CameraCut)>,
+    /// Latest recorded-clip request and its revision (display only).
+    pub clip_request: Option<(u64, ClipRequest)>,
+    /// Its playback, as the renderer's clip player reports it.
+    pub clip_status: Option<ClipStatus>,
 }
 impl Default for OfficeController {
     fn default() -> Self {
@@ -392,6 +440,9 @@ impl Default for OfficeController {
             articulation: Default::default(),
             held_since_ms: [None; 2],
             held_grip_rotations: [None; 2],
+            camera_cut: None,
+            clip_request: None,
+            clip_status: None,
             session,
             now: 0.,
             grab_commands: vec![],
@@ -596,6 +647,14 @@ impl OfficeController {
     }
     pub fn command(&mut self, command: OfficeCommand, world: &SceneState) {
         match command {
+            OfficeCommand::CameraCut(cut) => {
+                let revision = self.camera_cut.as_ref().map_or(1, |(revision, _)| revision + 1);
+                self.camera_cut = Some((revision, cut));
+            }
+            OfficeCommand::PlayClip(request) => {
+                let revision = self.clip_request.as_ref().map_or(1, |(revision, _)| revision + 1);
+                self.clip_request = Some((revision, request));
+            }
             OfficeCommand::InstallNativeSeatGeometry { geometry } => {
                 if self.native_seat.as_ref().is_some_and(|old| old.profile_identity() != geometry.profile_identity()) {
                     self.motion_error = Some("native seat calibration replacement rejected".into());
@@ -2427,6 +2486,7 @@ impl OfficeController {
             grasps: self.grasps.clone(),
             support_object: self.support_object.clone(),
             homes: self.homes.clone(),
+            clip: self.clip_status.clone(),
         }
     }
 }

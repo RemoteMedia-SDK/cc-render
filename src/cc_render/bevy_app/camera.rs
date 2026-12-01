@@ -941,6 +941,18 @@ pub(crate) fn setup_scene(
             falloff: FogFalloff::Linear { start: lighting.fog_start, end: lighting.fog_end },
             ..default()
         }));
+        // Look tuning for close interior shots (the desk video call). AgX compresses contrast
+        // and desaturates; unset keeps the condo's AgX and ungraded look.
+        if let Ok(name) = std::env::var("CC_CONDO_TONEMAP") {
+            let tonemapping = super::camera_cut::tonemapping(&name);
+            commands.entity(camera).insert(tonemapping);
+            tracing::info!(target: "cc_render", ?tonemapping, "condo tonemapping override");
+        }
+        // CC_CONDO_GRADE="saturation,contrast,lift": post saturation, per-section contrast and lift.
+        if let Some(grade) = env_vec3_opt("CC_CONDO_GRADE") {
+            commands.entity(camera).insert(super::camera_cut::grade(grade.to_array()));
+            tracing::info!(target: "cc_render", ?grade, "condo colour grade override");
+        }
     }
     let post_effects = glb.quality.map_or(true, |q| q.post_effects());
     if !post_effects {
@@ -1137,7 +1149,12 @@ pub(crate) fn follow_avatar_camera(
     physics: Query<&bevy_rapier3d::prelude::RapierContext>,
     mut cam_q: Query<&mut Transform, (With<Camera3d>, Without<DirectionalLight>)>,
     mut anchor: Local<Option<Vec3>>,
+    cut: Option<Res<super::camera_cut::CameraCutActive>>,
 ) {
+    // A camera cut (for example to the desk webcam) holds its authored view.
+    if cut.is_some_and(|cut| cut.0) {
+        return;
+    }
     // Office previews track the actor by default. Explicit 0 disables it;
     // non-office renderers retain their previous opt-in behavior.
     let follow = std::env::var("CC_AVATAR_FOLLOW")

@@ -16,6 +16,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 use remotemedia_plugin_sdk::traits::streaming::{AsyncStreamingNode, PacingNature, Tick};
+use remotemedia_plugin_sdk::{EmitOrigin, Emitter, Origin, TryEmitError};
 use remotemedia_plugin_sdk::types::{AudioSamples, Error, PixelFormat, RuntimeData};
 
 use crate::arkit::{BlendshapeFrame, ARKIT_BLENDSHAPE_NAMES};
@@ -62,6 +63,9 @@ pub struct CcRenderConfig {
     /// avatar / scene is visible immediately on connect, during model
     /// warmup, and during silence.
     pub realtime_mode: bool,
+    /// Blinks and an emotion-tag resting expression as the live face layer
+    /// (`idle_face`); speech keeps the mouth while it plays.
+    pub idle_face: bool,
     /// Startup-owned signing key; never accepted through runtime control messages.
     pub scene_key_file: Option<PathBuf>,
     /// Fixed asset data, verified against the registered sampler's content hash.
@@ -89,6 +93,7 @@ impl Default for CcRenderConfig {
             cc5_materials: false,
             studio_lighting: true,
             realtime_mode: false,
+            idle_face: false,
             scene_key_file: None,
             scene_geometry_file: None,
             present: Present::Capture,
@@ -114,7 +119,19 @@ struct AudioBuf {
     speech_ends: std::collections::VecDeque<(u64, serde_json::Value)>,
     face_started: bool,
     speech_epoch: u64,
+    /// The origin of each input's samples in `samples`, in order, with its
+    /// sample count: speech keeps its turn and chunk tags through the
+    /// renderer (openspec: add-speech-playout-pacing, D7).
+    origins: std::collections::VecDeque<(Option<Arc<Origin>>, usize)>,
+    /// The participant of the last attributed speech, without turn tags:
+    /// the origin of audio that renders no speech, so the output keeps one
+    /// participant once speech has started.
+    idle_origin: Option<Arc<Origin>>,
 }
+
+/// Frame metadata keys of a turn's tag (`participant.turn_id`,
+/// `participant.chunk`), dropped from the origin of idle output.
+const TURN_KEYS: [&str; 3] = ["participant.turn_id", "participant.chunk", "rm.turn_id"];
 
 impl AudioBuf {
     fn new() -> Self {
@@ -127,12 +144,41 @@ impl AudioBuf {
             speech_ends: Default::default(),
             face_started: false,
             speech_epoch: 0,
+            origins: Default::default(),
+            idle_origin: None,
         }
     }
     fn cancel(&mut self) {
         let epoch = self.speech_epoch + 1;
+        let idle_origin = self.idle_origin.take();
         *self = Self::new();
         self.speech_epoch = epoch;
+        self.idle_origin = idle_origin;
+    }
+
+    /// The origin of the next `count` samples (that of the first), which
+    /// leave the buffer. Samples popped without a frame (lip-sync
+    /// alignment) are taken the same way.
+    fn take_origin(&mut self, mut count: usize) -> Option<Arc<Origin>> {
+        let origin = self.origins.front().and_then(|(origin, _)| origin.clone());
+        while count > 0 {
+            let Some((_, left)) = self.origins.front_mut() else {
+                break;
+            };
+            let used = count.min(*left);
+            *left -= used;
+            count -= used;
+            if *left == 0 {
+                self.origins.pop_front();
+            }
+        }
+        origin
+    }
+
+    /// The origin of a frame: its speech's, or for silence the participant
+    /// of the last speech.
+    fn frame_origin(&self, speech: Option<Arc<Origin>>) -> Option<Arc<Origin>> {
+        speech.or_else(|| self.idle_origin.clone())
     }
 
     fn push_audio(
@@ -141,6 +187,7 @@ impl AudioBuf {
         rate: u32,
         channels: u32,
         epoch: Option<u64>,
+        origin: Option<Arc<Origin>>,
     ) -> Result<()> {
         if epoch.is_some_and(|e| e < self.speech_epoch) {
             return Ok(());
@@ -160,6 +207,23 @@ impl AudioBuf {
         }
         self.sample_rate = rate;
         self.channels = 1;
+        let count = samples.len() / channels as usize;
+        if let Some(origin) = &origin {
+            let mut fields = origin.fields().clone();
+            for key in TURN_KEYS {
+                fields.remove(key);
+            }
+            self.idle_origin = Origin::from_metadata(&fields).map(Arc::new);
+        }
+        match self.origins.back_mut() {
+            Some((last, left))
+                if last.as_deref().map(Origin::fields) == origin.as_deref().map(Origin::fields) =>
+            {
+                *left += count
+            }
+            _ if count > 0 => self.origins.push_back((origin, count)),
+            _ => {}
+        }
         self.samples.extend(
             samples
                 .chunks_exact(channels as usize)
@@ -243,6 +307,13 @@ pub struct CcRenderNode {
     /// downstream consumer (smoke binary / WebRTC sender) receives
     /// content-time-aligned A/V pairs.
     audio_buf: Arc<parking_lot::Mutex<AudioBuf>>,
+    /// The instance's emitter, from `initialize`: audio leaves through it
+    /// with the origin of the speech it plays (openspec:
+    /// add-speech-playout-pacing, D7). Without one (an older host), audio
+    /// leaves through the tick's callback, unattributed.
+    emitter: std::sync::OnceLock<Emitter>,
+    /// The host refused an emit: use the tick's callback from then on.
+    emit_refused: AtomicBool,
     /// One-shot guard: emits a `{kind:"renderer_ready"}` Json envelope
     /// to `output_rx` the very first tick that `renderer.is_ready()`
     /// returns true. Driver bins (smoke binary / WebRTC orchestrator)
@@ -285,6 +356,8 @@ pub struct CcRenderNode {
     /// Live capture and speech lip-sync composed into one face
     /// (`face_layers`): speech owns the mouth while it plays.
     faces: parking_lot::Mutex<super::face_layers::FaceLayers>,
+    /// Blinks and emotion-tag mood (`idle_face`), fed as the live face when `config.idle_face`.
+    idle: parking_lot::Mutex<super::idle_face::IdleFace>,
 }
 
 /// Minimum wallclock delay between receiving the first blendshape on
@@ -369,6 +442,8 @@ impl CcRenderNode {
             frames_logged: AtomicU64::new(0),
             anchor_pts_ms: Arc::new(tokio::sync::Mutex::new(None)),
             audio_buf: Arc::new(parking_lot::Mutex::new(AudioBuf::new())),
+            emitter: std::sync::OnceLock::new(),
+            emit_refused: AtomicBool::new(false),
             ready_signaled: Arc::new(AtomicBool::new(false)),
             last_audio_recv_at: Arc::new(parking_lot::Mutex::new(None)),
             last_skel_recv_at: Arc::new(parking_lot::Mutex::new(None)),
@@ -381,6 +456,7 @@ impl CcRenderNode {
             scene_context_revision: AtomicU64::new(0),
             motion_clock: std::time::Instant::now(),
             faces: parking_lot::Mutex::new(Default::default()),
+            idle: parking_lot::Mutex::new(super::idle_face::IdleFace::new(std::time::Instant::now())),
         }
     }
 
@@ -591,6 +667,26 @@ impl CcRenderNode {
                 self.renderer.home_hud(hud);
                 Ok(true)
             }
+            Some("camera_view") => {
+                // Display only: cut to an authored package camera, optionally with a look.
+                let cut: super::office::controller::CameraCut = serde_json::from_value(value.clone())
+                    .map_err(|e| Error::Execution(format!("camera_view: {e}")))?;
+                if cut.view.is_empty() {
+                    return Err(Error::Execution("camera_view needs a \"view\"".into()));
+                }
+                self.renderer.office_command(super::office::controller::OfficeCommand::CameraCut(cut));
+                Ok(true)
+            }
+            Some("play_clip") => {
+                // Display only: play a recorded body clip (`bevy_app::clips`), e.g. the intro.
+                let request: super::office::controller::ClipRequest = serde_json::from_value(value.clone())
+                    .map_err(|e| Error::Execution(format!("play_clip: {e}")))?;
+                if request.clip.is_empty() {
+                    return Err(Error::Execution("play_clip needs a \"clip\"".into()));
+                }
+                self.renderer.office_command(super::office::controller::OfficeCommand::PlayClip(request));
+                Ok(true)
+            }
             Some("face_mask") => {
                 // Display only: shows or hides the avatar's removable mask.
                 let worn = value["worn"].as_bool()
@@ -751,7 +847,9 @@ impl CcRenderNode {
                     .map(RendererInput::Office)
             }
             "barge_in" => Some(RendererInput::BargeIn),
-            // Audio clock + emotion silently ignored — see TODO above.
+            // EmotionExtractorNode tags: the idle face's mood.
+            "emotion" => v["emoji"].as_str().map(|e| RendererInput::Emotion(e.to_string())),
+            // Audio clock silently ignored — see TODO above.
             _ => None,
         }
     }
@@ -786,29 +884,75 @@ enum RendererInput {
     Blendshape(BlendshapeFrame),
     Skeletal(SkeletalPose),
     BargeIn,
+    Emotion(String),
     Office(super::office::controller::OfficeCommand),
 }
 
-#[async_trait]
-impl AsyncStreamingNode for CcRenderNode {
-    fn node_type(&self) -> &str {
-        "CcRenderNode"
+impl CcRenderNode {
+    /// Send one tick output: through the emitter with `origin` (for audio,
+    /// that of the speech it plays, so a turn's tag reaches the transport),
+    /// or through the tick's callback, unattributed, when the host has no
+    /// emitter or the emit is refused.
+    fn emit_out(
+        &self,
+        audio: RuntimeData,
+        origin: Option<Arc<Origin>>,
+        callback: &mut dyn FnMut(RuntimeData) -> Result<()>,
+    ) -> Result<()> {
+        static LANE_LOGGED: AtomicBool = AtomicBool::new(false);
+        let speech = origin
+            .as_deref()
+            .is_some_and(|origin| origin.fields().contains_key("participant.turn_id"));
+        if speech && !LANE_LOGGED.swap(true, Ordering::Relaxed) {
+            tracing::info!(
+                target: "cc_render",
+                emitter = self.emitter.get().is_some(),
+                refused = self.emit_refused.load(Ordering::Relaxed),
+                fields = ?origin.as_deref().map(Origin::fields),
+                "speech audio leaves with its origin"
+            );
+        }
+        let emitter = match self.emitter.get() {
+            Some(emitter) if !self.emit_refused.load(Ordering::Relaxed) => emitter,
+            _ => return callback(audio),
+        };
+        let origin = match origin {
+            Some(origin) => EmitOrigin::Origin(origin),
+            None => EmitOrigin::Unattributed,
+        };
+        match emitter.try_emit_as(audio, origin) {
+            Ok(()) => Ok(()),
+            Err(TryEmitError::Full(audio)) | Err(TryEmitError::NotStarted(audio)) => {
+                static FALLBACK_LOGGED: AtomicU64 = AtomicU64::new(0);
+                let n = FALLBACK_LOGGED.fetch_add(1, Ordering::Relaxed);
+                if n.is_power_of_two() || n == 0 {
+                    tracing::warn!(
+                        target: "cc_render",
+                        fallbacks = n + 1,
+                        "emit full or not started: output leaves unattributed"
+                    );
+                }
+                callback(audio)
+            }
+            Err(TryEmitError::Rejected(audio, error)) => {
+                if !self.emit_refused.swap(true, Ordering::Relaxed) {
+                    tracing::warn!(
+                        target: "cc_render",
+                        %error,
+                        "audio emit refused: audio leaves unattributed from now on"
+                    );
+                }
+                callback(audio)
+            }
+        }
     }
 
-    async fn process(&self, _data: RuntimeData) -> Result<RuntimeData> {
-        Err(Error::Execution(
-            "CcRenderNode requires streaming mode — use process_streaming()".into(),
-        ))
-    }
-
-    /// Reactive input path: ingest blendshape envelopes / barge to
-    /// update the renderer's pose state. Frame emission moved to
-    /// `tick()` (pacing-domains migration) — this method never
-    /// invokes the callback.
-    async fn process_streaming<F>(
+    /// One input. `origin` is the input's (participant, turn and chunk);
+    /// audio keeps it until it is played.
+    async fn process_input<F>(
         &self,
         data: RuntimeData,
-        _session_id: Option<String>,
+        origin: Option<Arc<Origin>>,
         mut _callback: F,
     ) -> Result<usize>
     where
@@ -866,6 +1010,14 @@ impl AsyncStreamingNode for CcRenderNode {
                 samples = samples.len() as u64,
             );
             *self.last_audio_recv_at.lock() = Some(std::time::Instant::now());
+            static INPUT_LOGGED: AtomicBool = AtomicBool::new(false);
+            if !INPUT_LOGGED.swap(true, Ordering::Relaxed) {
+                tracing::info!(
+                    target: "cc_render",
+                    origin = ?origin.as_deref().map(Origin::fields),
+                    "first speech audio input"
+                );
+            }
             self.audio_buf.lock().push_audio(
                 samples.as_slice(),
                 *sample_rate,
@@ -874,6 +1026,7 @@ impl AsyncStreamingNode for CcRenderNode {
                     .as_ref()
                     .and_then(|m| m.get("speech_epoch"))
                     .and_then(|v| v.as_u64()),
+                origin,
             )?;
             return Ok(0);
         }
@@ -986,6 +1139,9 @@ impl AsyncStreamingNode for CcRenderNode {
                 self.renderer.push_skeletal_pose(Some(s));
             }
             Some(RendererInput::Office(cmd)) => self.renderer.office_command(cmd),
+            Some(RendererInput::Emotion(emoji)) => {
+                self.idle.lock().set_emotion(&emoji, std::time::Instant::now());
+            }
             Some(RendererInput::BargeIn) => {
                 // The live face (if any) takes the mouth back at once.
                 let face = self.faces.lock().barge();
@@ -1001,6 +1157,57 @@ impl AsyncStreamingNode for CcRenderNode {
             None => {}
         }
         Ok(0)
+    }
+}
+
+#[async_trait]
+impl AsyncStreamingNode for CcRenderNode {
+    fn node_type(&self) -> &str {
+        "CcRenderNode"
+    }
+
+    async fn process(&self, _data: RuntimeData) -> Result<RuntimeData> {
+        Err(Error::Execution(
+            "CcRenderNode requires streaming mode — use process_streaming()".into(),
+        ))
+    }
+
+    /// Reactive input path: ingest blendshape envelopes / barge to
+    /// update the renderer's pose state. Frame emission moved to
+    /// `tick()` (pacing-domains migration) — this method never
+    /// invokes the callback.
+    async fn process_streaming<F>(
+        &self,
+        data: RuntimeData,
+        _session_id: Option<String>,
+        callback: F,
+    ) -> Result<usize>
+    where
+        F: FnMut(RuntimeData) -> Result<()> + Send,
+    {
+        self.process_input(data, None, callback).await
+    }
+
+    /// The input's origin (its participant and, for speech, its turn and
+    /// chunk) stays with the audio it carries.
+    async fn process_streaming_with_ctx<F>(
+        &self,
+        data: RuntimeData,
+        ctx: &dyn remotemedia_plugin_sdk::traits::runtime_context::NodeRuntimeContextRead,
+        callback: F,
+    ) -> Result<usize>
+    where
+        F: FnMut(RuntimeData) -> Result<()> + Send,
+    {
+        self.process_input(data, ctx.origin(), callback).await
+    }
+
+    async fn initialize(
+        &self,
+        ctx: &dyn remotemedia_plugin_sdk::traits::runtime_context::InitializeContextRead,
+    ) -> Result<()> {
+        let _ = self.emitter.set(Emitter::of(ctx));
+        Ok(())
     }
 
     async fn process_control_message(
@@ -1056,8 +1263,22 @@ impl AsyncStreamingNode for CcRenderNode {
         &self,
         tick: Tick,
         _session_id: Option<String>,
-        mut callback: Box<dyn FnMut(RuntimeData) -> std::result::Result<(), Error> + Send>,
+        callback: Box<dyn FnMut(RuntimeData) -> std::result::Result<(), Error> + Send>,
     ) -> Result<()> {
+        // Every output of the tick leaves through the instance emitter, in
+        // order (openspec: add-speech-playout-pacing, D7): audio with the
+        // origin of the speech it plays (set in `next_origin` just before
+        // it), everything else with the participant of the last speech.
+        // The host refuses an emit while outputs handed to the tick's
+        // callback are still on their way out, so mixing the two lanes
+        // would push audio back onto the callback, untagged.
+        let mut raw = callback;
+        let idle = self.audio_buf.lock().idle_origin.clone();
+        let next_origin: parking_lot::Mutex<Option<Arc<Origin>>> = parking_lot::Mutex::new(None);
+        let mut callback = |data: RuntimeData| -> Result<()> {
+            let origin = next_origin.lock().take().or_else(|| idle.clone());
+            self.emit_out(data, origin, &mut *raw)
+        };
         // Gate emission on scene readiness. Bevy loads the GLB
         // asynchronously after spawn — frames produced before
         // `is_ready()` flips contain only the clear color (no avatar
@@ -1268,6 +1489,14 @@ impl AsyncStreamingNode for CcRenderNode {
                 }
                 started
             };
+            // The idle face (blinks, mood) is the live layer every tick: alone in silence,
+            // under the speech mouth while it plays.
+            if self.config.idle_face {
+                let now = std::time::Instant::now();
+                let live = self.idle.lock().pose(now);
+                let face = self.faces.lock().on_live(live, now);
+                self.renderer.push_pose(face);
+            }
 
             {
                 let frame_pts_us = tick.pts_us;
@@ -1300,6 +1529,8 @@ impl AsyncStreamingNode for CcRenderNode {
                                 for _ in 0..real_take {
                                     chunk.push(ab.samples.pop_front().expect("len checked"));
                                 }
+                                let speech = ab.take_origin(real_take);
+                                let origin = ab.frame_origin(speech);
                                 let pts_us = frame_pts_us;
                                 ab.samples_emitted += chunk.len() as u64;
                                 Some((
@@ -1308,6 +1539,7 @@ impl AsyncStreamingNode for CcRenderNode {
                                     ab.channels.max(1),
                                     pts_us,
                                     ab.speech_epoch,
+                                    origin,
                                 ))
                             }
                         }
@@ -1317,7 +1549,7 @@ impl AsyncStreamingNode for CcRenderNode {
                 if let Some(f) = latest {
                     let frame_number = self.frame_counter.fetch_add(1, Ordering::AcqRel);
                     callback(RuntimeData::Video {
-                        pixel_data: f.pixels,
+                        pixel_data: f.pixels.into(),
                         width: f.width,
                         height: f.height,
                         format: PixelFormat::Rgba32,
@@ -1331,7 +1563,7 @@ impl AsyncStreamingNode for CcRenderNode {
                     emitted += 1;
                 }
 
-                if let Some((chunk, sr, ch, pts_us, epoch)) = audio_chunk {
+                if let Some((chunk, sr, ch, pts_us, epoch, origin)) = audio_chunk {
                     let audio = RuntimeData::Audio {
                         samples: AudioSamples::Vec(chunk),
                         sample_rate: sr,
@@ -1341,6 +1573,7 @@ impl AsyncStreamingNode for CcRenderNode {
                         arrival_ts_us: None,
                         metadata: Some(serde_json::json!({"speech_epoch":epoch})),
                     };
+                    *next_origin.lock() = origin;
                     callback(audio)?;
                     emitted += 1;
                 }
@@ -1496,6 +1729,7 @@ impl AsyncStreamingNode for CcRenderNode {
                         for _ in 0..actual {
                             ab.samples.pop_front();
                         }
+                        ab.take_origin(actual);
                         tracing::debug!(
                             target: "timing",
                             stage = "ccrender_lipsync_align",
@@ -1549,6 +1783,12 @@ impl AsyncStreamingNode for CcRenderNode {
                         for _ in real_take..want {
                             chunk.push(0.0);
                         }
+                        let speech = if real_take > 0 {
+                            ab.take_origin(real_take)
+                        } else {
+                            None
+                        };
+                        let origin = ab.frame_origin(speech);
                         let pts_us = (ab.samples_emitted * 1_000_000) / ab.sample_rate as u64;
                         ab.samples_emitted += chunk.len() as u64;
                         let sr = ab.sample_rate;
@@ -1562,19 +1802,22 @@ impl AsyncStreamingNode for CcRenderNode {
                                 want - real_take,
                             );
                         }
-                        Some(RuntimeData::Audio {
-                            samples: AudioSamples::Vec(chunk),
-                            sample_rate: sr,
-                            channels: ch,
-                            stream_id: None,
-                            timestamp_us: Some(pts_us),
-                            arrival_ts_us: None,
-                            metadata: None,
-                        })
+                        Some((
+                            RuntimeData::Audio {
+                                samples: AudioSamples::Vec(chunk),
+                                sample_rate: sr,
+                                channels: ch,
+                                stream_id: None,
+                                timestamp_us: Some(pts_us),
+                                arrival_ts_us: None,
+                                metadata: None,
+                            },
+                            origin,
+                        ))
                     }
                 }
             };
-            let Some(audio) = audio else {
+            let Some((audio, audio_origin)) = audio else {
                 tracing::debug!(
                     target: "cc_render",
                     "tick: no audio format yet — skipping frame"
@@ -1603,7 +1846,7 @@ impl AsyncStreamingNode for CcRenderNode {
                 "tick: emit V+A pair #{frame_number}: video_pts_us={frame_pts_us}, audio samples=…",
             );
             let video = RuntimeData::Video {
-                pixel_data: f.pixels,
+                pixel_data: f.pixels.into(),
                 width: f.width,
                 height: f.height,
                 format: PixelFormat::Rgba32,
@@ -1631,6 +1874,7 @@ impl AsyncStreamingNode for CcRenderNode {
                     samples = samples.len() as u64,
                 );
             }
+            *next_origin.lock() = audio_origin;
             callback(audio)?;
             emitted += 1;
         }
@@ -1664,6 +1908,51 @@ mod speech_clock_tests {
                 .sum::<usize>(),
             16000
         );
+    }
+
+    fn speech(turn: &str, chunk: u64) -> Option<Arc<Origin>> {
+        let fields = std::collections::HashMap::from([
+            ("participant.id".to_string(), "alice".to_string()),
+            ("participant.turn_id".to_string(), turn.to_string()),
+            ("participant.chunk".to_string(), chunk.to_string()),
+        ]);
+        Origin::from_metadata(&fields).map(Arc::new)
+    }
+
+    /// Played audio keeps the turn and chunk of the speech it came from
+    /// (openspec: add-speech-playout-pacing, D7); silence after it keeps
+    /// only the participant.
+    #[test]
+    fn played_audio_keeps_the_origin_of_its_speech() {
+        let mut audio = AudioBuf::new();
+        assert_eq!(audio.frame_origin(None), None, "no speech yet: unattributed");
+        audio
+            .push_audio(&[0.1; 300], 16000, 1, None, speech("t", 0))
+            .unwrap();
+        audio
+            .push_audio(&[0.1; 200], 16000, 1, None, speech("t", 1))
+            .unwrap();
+        let tag = |origin: Option<Arc<Origin>>| {
+            let origin = origin.unwrap();
+            (
+                origin.fields().get("participant.turn_id").cloned(),
+                origin.fields().get("participant.chunk").cloned(),
+            )
+        };
+        let first = audio.take_origin(250);
+        assert_eq!(tag(first), (Some("t".into()), Some("0".into())));
+        // Straddles the chunk boundary: the frame is its first sample's.
+        let straddling = audio.take_origin(100);
+        assert_eq!(tag(straddling), (Some("t".into()), Some("0".into())));
+        let second = audio.take_origin(150);
+        assert_eq!(tag(second), (Some("t".into()), Some("1".into())));
+        // Silence: the participant without a turn.
+        let idle = audio.frame_origin(None).unwrap();
+        assert_eq!(idle.id(), "alice");
+        assert!(idle.fields().get("participant.turn_id").is_none());
+        // A cancel drops the queued speech, not who is speaking.
+        audio.cancel();
+        assert_eq!(audio.frame_origin(None).unwrap().id(), "alice");
     }
 }
 
@@ -2132,7 +2421,7 @@ mod realtime_speech_tests {
         {
             let mut audio = node.audio_buf.lock();
             audio
-                .push_audio(&vec![0.5; 16000], 16000, 1, Some(0))
+                .push_audio(&vec![0.5; 16000], 16000, 1, Some(0), None)
                 .unwrap();
             audio.face_started = true;
         }
@@ -2189,7 +2478,7 @@ mod realtime_speech_tests {
         {
             let mut audio = node.audio_buf.lock();
             audio
-                .push_audio(&vec![0.25; 100], 16000, 1, Some(0))
+                .push_audio(&vec![0.25; 100], 16000, 1, Some(0), None)
                 .unwrap();
             audio.face_started = true;
         }
@@ -2200,7 +2489,7 @@ mod realtime_speech_tests {
             .unwrap());
         node.audio_buf
             .lock()
-            .push_audio(&vec![0.5; 1000], 16000, 1, Some(0))
+            .push_audio(&vec![0.5; 1000], 16000, 1, Some(0), None)
             .unwrap();
         let outputs = Arc::new(parking_lot::Mutex::new(Vec::new()));
         let out = outputs.clone();

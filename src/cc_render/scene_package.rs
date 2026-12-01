@@ -192,9 +192,21 @@ impl ScenePackage {
         super::scene_water::validate(&self.water_fixtures)?;
         super::scene_mechanism::validate_mechanisms(&self.mechanisms, &self.solids)?;
         ensure!(self.props.len() <= 128, "scene prop capacity exceeded");
+        let mut replaced_nodes: HashSet<&str> = self.mechanisms.iter()
+            .flat_map(|m| m.replaces_nodes.iter().map(String::as_str)).collect();
         for prop in &self.props {
             prop.validate()?;
-            ensure!(!self.solids.iter().any(|s| s.id == prop.object.id), "prop duplicates solid id");
+            ensure!(!self.solids.iter().any(|s| s.id == prop.object.id)
+                || prop.replaces_solid.as_deref() == Some(prop.object.id.as_str()), "prop duplicates solid id");
+            if let Some(solid) = &prop.replaces_solid {
+                ensure!(self.solids.iter().any(|s| &s.id == solid), "prop replaces unknown solid: {solid}");
+                ensure!(!self.mechanisms.iter().any(|m| &m.replaces_solid == solid)
+                    && self.props.iter().filter(|p| p.replaces_solid.as_ref() == Some(solid)).count() == 1,
+                    "solid replaced more than once: {solid}");
+            }
+            for node in prop.replaces_nodes.iter().chain(&prop.moves_node) {
+                ensure!(replaced_nodes.insert(node.as_str()), "duplicate replacement node: {node}");
+            }
         }
         for source in self.water_fixtures.iter().filter_map(|f| f.container.as_ref()) {
             ensure!(self.props.iter().any(|p| p.object.id == source.prop && p.object.dynamic),
@@ -224,9 +236,20 @@ impl ScenePackage {
             .chain(self.props.iter().map(|p| p.object.clone())).collect()
     }
 
+    /// Environment nodes moved to stand in for props: (node name, world offset).
+    pub(crate) fn moved_nodes(&self) -> Vec<(String, [f32; 3])> {
+        self.props.iter().filter_map(|prop| {
+            let node = prop.moves_node.as_ref()?;
+            let solid = self.solids.iter().find(|s| Some(&s.id) == prop.replaces_solid.as_ref())?;
+            let offset = [0, 1, 2].map(|i| prop.object.position[i] - solid.position[i]);
+            Some((node.clone(), offset))
+        }).collect()
+    }
+
     pub(crate) fn static_solids(&self) -> impl Iterator<Item = &SceneSolid> {
         self.solids.iter().filter(|solid|
-            !self.mechanisms.iter().any(|mechanism| mechanism.replaces_solid == solid.id))
+            !self.mechanisms.iter().any(|mechanism| mechanism.replaces_solid == solid.id)
+            && !self.props.iter().any(|prop| prop.replaces_solid.as_deref() == Some(solid.id.as_str())))
     }
 }
 
