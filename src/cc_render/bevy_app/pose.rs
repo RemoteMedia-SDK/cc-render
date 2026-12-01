@@ -1774,10 +1774,25 @@ pub(crate) fn apply_skeletal_pose(
     mut total_streams: Local<u64>,
     mut world_motion: crate::cc_render::office::timeline::WorldMotion,
     hand_clamp: Option<Res<super::hand_clamp::HandClampResource>>,
+    call: Option<Res<super::camera_cut::CameraCutActive>>,
+    time: Res<Time>,
+    mut held_since: Local<Option<f32>>,
 ) {
     if !bind.captured {
         return;
     }
+    // Video-call hold: a while after the cut to the call camera (the sit has settled), the body
+    // keeps its pose instead of following the body model's continuing seated motion, which
+    // slowly twists the torso; slow breathing keeps it alive. The model and its clock run on.
+    // CC_CALL_BODY_HOLD=0 disables.
+    let hold_enabled = std::env::var("CC_CALL_BODY_HOLD").map_or(true, |v| v != "0");
+    let now_s = time.elapsed_secs();
+    if call.as_ref().is_some_and(|c| c.0) && hold_enabled {
+        held_since.get_or_insert(now_s);
+    } else {
+        *held_since = None;
+    }
+    let holding = held_since.is_some_and(|since| now_s - since >= CALL_HOLD_SETTLE_S) && last_pose.is_some();
 
     *tick += 1;
     let (new_pose, cleared) = world_motion.receive(&rx.0);
@@ -1862,11 +1877,11 @@ pub(crate) fn apply_skeletal_pose(
         return;
     }
 
-    if let Some(p) = new_pose {
+    if let Some(p) = new_pose.filter(|_| !holding) {
         *last_pose = Some(p);
     }
 
-    let Some(pose) = last_pose.clone() else {
+    let Some(mut pose) = last_pose.clone() else {
         tracing::debug!(
             target: "timing",
             stage = "bevy_apply_skel",
@@ -1875,6 +1890,9 @@ pub(crate) fn apply_skeletal_pose(
         );
         return;
     };
+    if holding {
+        breathe(&mut pose, now_s);
+    }
     tracing::debug!(
         target: "timing",
         stage = "bevy_apply_skel",
@@ -2548,6 +2566,27 @@ pub(crate) fn capture_face_bones(
         face.tongue2.is_some(),
         face.tongue3.is_some(),
     );
+}
+
+/// Seconds after a call camera cut before the body holds its seated pose (the sit settles first).
+const CALL_HOLD_SETTLE_S: f32 = 1.5;
+
+/// Slow breathing on a held pose: the chest rises and opens (spine joints pitch back slightly,
+/// collars lift) over a ~4.6 s cycle. SMPL joints are parent-local with x the side axis, so a
+/// rotation about local x pitches the spine. Amplitudes are a fraction of a degree.
+fn breathe(pose: &mut SkeletalPose, t: f32) {
+    let phase = (t * std::f32::consts::TAU / 4.6).sin();
+    let add = |pose: &mut SkeletalPose, joint: usize, delta: Quat| {
+        let [x, y, z, w] = pose.joint_quats[joint];
+        let q = (Quat::from_xyzw(x, y, z, w) * delta).normalize();
+        pose.joint_quats[joint] = [q.x, q.y, q.z, q.w];
+    };
+    // Spine2 (6) and Spine3 (9) extend on the in-breath.
+    add(pose, 6, Quat::from_rotation_x(-0.35_f32.to_radians() * phase));
+    add(pose, 9, Quat::from_rotation_x(-0.55_f32.to_radians() * phase));
+    // Collars (13 left, 14 right) lift a touch.
+    add(pose, 13, Quat::from_rotation_z(0.4_f32.to_radians() * phase));
+    add(pose, 14, Quat::from_rotation_z(-0.4_f32.to_radians() * phase));
 }
 
 /// Head state for video-call eye contact (see the head-gaze pass in [`apply_arkit_face_bones`]).
