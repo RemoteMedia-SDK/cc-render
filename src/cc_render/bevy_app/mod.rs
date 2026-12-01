@@ -5,6 +5,7 @@ pub(super) mod camera;
 pub(super) mod capture;
 mod camera_cut;
 mod clips;
+mod soma;
 mod face_mask;
 pub(super) mod gpu_select;
 mod hud;
