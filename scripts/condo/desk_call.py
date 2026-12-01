@@ -1,11 +1,4 @@
-"""Desk video-call staging package: scene-lightmap.json plus a seatable desk chair and a webcam view.
-
-The baked workspace chair (workspace_furniture.chair(): origin at runtime x 0.58, front facing +x
-toward the desk and monitor) leaves ~0.34 m to the desk edge (x 1.17), too little to stand in front
-of the seat. The chair becomes a fixed seat prop that moves the same baked node 0.33 m back from
-the desk (SceneProp.moves_node), so no mesh or texture is duplicated. Seat keypoints follow the
-starter office chair (src/cc_render/office/starter.json): object-local front is +z, yaw 90 turns
-it to +x. Chair dimensions follow dining_furniture.dining_chair().
+"""Stage the condo for an interruptible home routine and a seated video call.
 
     python scripts/condo/desk_call.py
 """
@@ -14,10 +7,8 @@ from pathlib import Path
 
 SCENE = Path(__file__).resolve().parents[2] / 'scenes/toronto_condo'
 NODE = 'Workspace detail curved upholstered desk chair'
-# Chair origin 0.58 -> 0.03; ~0.89 m between seat front and desk edge. At 0.33 m (~0.67 m) the
-# approach point sat in a slot 0.29 m from the seat and 0.38 m from the desk; the planned walk in
-# came within 0.22 m of furniture and the body model raised her left arm into it (motion journal).
-PULL_BACK_M = 0.55
+# The approach comes from the open end of the desk, so the chair can stay tucked in.
+PULL_BACK_M = 0.18
 SEAT_TOP_M = 0.4875         # seat box centre 0.445 + half height 0.0425
 SEAT_FRONT_M = 0.255        # seat front edge, object-local +z from the chair origin
 PELVIS_ABOVE_SEAT_M = 0.14  # as in the starter chair (pelvis 0.60, seat top 0.46)
@@ -62,18 +53,46 @@ def chair_prop(solid):
     }
 
 
+def sofa_prop(solid):
+    # World-aligned slabs measured on the baked "Living sofa 0" mesh. The cushion
+    # slopes slightly, with its front seating surface at 0.60 m above the floor.
+    cx, cy, cz = solid['position']
+    def slab(y, z, half):
+        return {'position': r((0, y - cy, z - cz)), 'half_extents': half}
+    return {
+        'object': {
+            'id': solid['id'], 'label': 'Living room sofa', 'position': r((cx, cy, cz)),
+            'half_extents': r(solid['half_extents']), 'color': [0.70, 0.65, 0.54],
+            'parts': [slab(0.51, 2.31, [1.34, 0.09, 0.31]),
+                      slab(0.75, 2.86, [1.43, 0.36, 0.13])],
+            'approach': r((0, -cy, -1.12)), 'seat_surface_part': 0,
+        },
+        'mass_kg': None, 'replaces_solid': solid['id'], 'moves_node': 'Living sofa 0',
+    }
+
+
 def main():
     scene = json.loads((SCENE / 'scene-lightmap.json').read_text())
     scene['id'] += '-desk-call'
     solids = {s['id']: s for s in scene['solids']}
-    scene.setdefault('props', []).append(chair_prop(solids['workspace_chair']))
-    # West face of the desk, in the free space in front of the chair.
+    chair = chair_prop(solids['workspace_chair'])
+    scene.setdefault('props', []).extend([chair, sofa_prop(solids['living_sofa'])])
+    # Approach the monitor from the aisle, already facing into the workstation.
+    # Keeping this distinct from the chair's forward edge avoids walking into
+    # the narrow slot and turning through 180 degrees in front of the seat.
     desk = solids['workspace_desk']
-    desk['approach'] = [-0.62, -desk['position'][1], 0.0]
-    # Laptop-style webcam on top of the monitor (housing top y 1.415, screen face x ~1.55),
-    # aimed at a seated head over the re-placed chair.
-    scene['cameras'].append({'id': 'webcam', 'position': [1.53, 1.42, -3.15],
-                             'look_at': [0.12, 1.12, -3.19], 'fov_deg': 40.0})
+    desk['approach'] = r((chair['object']['position'][0] + 0.40 - desk['position'][0],
+                         -desk['position'][1], 0.64))
+    island = solids['island_cabinet']
+    island['approach'] = r((island['half_extents'][0] + 0.50, -island['position'][1], 0))
+    # The office follow camera keeps this high diagonal offset throughout the room.
+    room = next(c for c in scene['cameras'] if c['id'] == 'workspace')
+    room.update(position=[-1.65, 2.79, 1.65], look_at=[0, 1.05, 0], fov_deg=65)
+    # Lens just in front of the display, near seated eye level. Aim below the
+    # eyes to give the caller a head-and-shoulders frame with a little headroom.
+    scene['cameras'].append({'id': 'webcam', 'position': [1.53, 1.26, -3.15],
+                             'look_at': [chair['object']['position'][0] + 0.10, 1.11, -3.20],
+                             'fov_deg': 32.0})
     # Call lighting. The desk lamp (240 lm, behind the monitor) leaves a seated face dark at the
     # clear-weather exposure. A soft cool glow from the screen, as during a video call, plus a
     # soft warm-neutral key above and beside the webcam (a ring light or window bounce).
