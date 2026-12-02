@@ -66,6 +66,10 @@ pub struct CcRenderConfig {
     /// Blinks and an emotion-tag resting expression as the live face layer
     /// (`idle_face`); speech keeps the mouth while it plays.
     pub idle_face: bool,
+    /// The behavior lane's timing (`behavior_lane`; openspec: add-ellsa-behavior-face).
+    pub behavior_lane: super::behavior_lane::LaneParams,
+    /// Its validated region gate: the shipped table, or `behavior_lane.gate_path` when set.
+    pub behavior_gate: Arc<super::behavior_gate::BehaviorGate>,
     /// Startup-owned signing key; never accepted through runtime control messages.
     pub scene_key_file: Option<PathBuf>,
     /// Fixed asset data, verified against the registered sampler's content hash.
@@ -94,6 +98,8 @@ impl Default for CcRenderConfig {
             studio_lighting: true,
             realtime_mode: false,
             idle_face: false,
+            behavior_lane: Default::default(),
+            behavior_gate: Default::default(),
             scene_key_file: None,
             scene_geometry_file: None,
             present: Present::Capture,
@@ -358,6 +364,25 @@ pub struct CcRenderNode {
     faces: parking_lot::Mutex<super::face_layers::FaceLayers>,
     /// Blinks and emotion-tag mood (`idle_face`), fed as the live face when `config.idle_face`.
     idle: parking_lot::Mutex<super::idle_face::IdleFace>,
+    /// Queued behavior-layer frames (`blendshapes_block`, `behavior_lane`). Inert, and never
+    /// locked on a tick, until the first behavior block arrives (`behavior_seen`).
+    behavior: parking_lot::Mutex<super::behavior_lane::BehaviorLane>,
+    behavior_seen: AtomicBool,
+    /// Without the idle face: the lane's frame was composed onto the face on the last tick.
+    behavior_composed: AtomicBool,
+    /// Realtime ticks since behavior input (or a rejected envelope) first arrived: paces the
+    /// lane's telemetry.
+    behavior_ticks: AtomicU64,
+}
+
+/// Lane telemetry goes out as a `behavior_lane_stats` Json output this often (ticks), and to the
+/// log at info ten times less often.
+const BEHAVIOR_STATS_EVERY: u64 = 60;
+
+fn unix_ms_now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64() * 1000.0)
 }
 
 /// Minimum wallclock delay between receiving the first blendshape on
@@ -435,7 +460,12 @@ impl CcRenderNode {
     /// in tests to inject a mock that records pushed poses + emits
     /// scripted frames without requiring Bevy or a real GPU.
     pub fn with_renderer(config: CcRenderConfig, renderer: Arc<dyn Renderer>) -> Self {
+        let behavior = super::behavior_lane::BehaviorLane::new(config.behavior_lane.clone(), config.fps);
         Self {
+            behavior: parking_lot::Mutex::new(behavior),
+            behavior_seen: AtomicBool::new(false),
+            behavior_composed: AtomicBool::new(false),
+            behavior_ticks: AtomicU64::new(0),
             config,
             renderer,
             frame_counter: Arc::new(AtomicU64::new(0)),
@@ -736,6 +766,51 @@ impl CcRenderNode {
         }
     }
 
+    /// The speech content clock: this epoch's played milliseconds, and whether speech audio
+    /// plays on the coming tick (only then do speech-clocked behavior frames fall due).
+    fn speech_clock(audio: &AudioBuf) -> super::behavior_lane::SpeechClock {
+        let content_ms = if audio.sample_rate == 0 {
+            0.0
+        } else {
+            audio.samples_emitted as f64 * 1000.0 / audio.sample_rate as f64
+        };
+        super::behavior_lane::SpeechClock {
+            epoch: audio.speech_epoch,
+            content_ms,
+            running: audio.face_started && audio.sample_rate != 0 && !audio.samples.is_empty(),
+        }
+    }
+
+    /// A behavior block joins the lane; it never enters the speech audio or face queues.
+    fn accept_behavior_block(&self, block: crate::arkit::BlendshapeBlock) {
+        if !self.config.realtime_mode {
+            // Only the realtime tick plays the lane.
+            self.reject_face_input("not_realtime", "behavior blocks need realtime_mode".into());
+            return;
+        }
+        let clock = Self::speech_clock(&self.audio_buf.lock());
+        self.behavior_seen.store(true, Ordering::Relaxed);
+        self.behavior.lock().push(&block, std::time::Instant::now(), unix_ms_now(), clock);
+    }
+
+    /// Count a refused face envelope, warning on the 1st, 2nd, 4th, 8th... of each reason.
+    fn reject_face_input(&self, code: &'static str, detail: String) {
+        self.behavior_seen.store(true, Ordering::Relaxed);
+        let count = self.behavior.lock().reject(code);
+        if count.is_power_of_two() {
+            tracing::warn!(target: "cc_render", code, count, %detail, "face input rejected");
+        }
+    }
+
+    /// Barge-in: drop every queued behavior frame of the cancelled epoch. Call after
+    /// `AudioBuf::cancel` has advanced the epoch.
+    fn barge_behavior(&self) {
+        if self.behavior_seen.load(Ordering::Relaxed) {
+            let epoch = self.audio_buf.lock().speech_epoch;
+            self.behavior.lock().barge(epoch);
+        }
+    }
+
     fn accept_speech_end(&self, data: &RuntimeData) -> Result<bool> {
         let RuntimeData::Json(value) = data else {
             return Ok(false);
@@ -823,9 +898,28 @@ impl CcRenderNode {
         };
         let kind = v.get("kind").and_then(|k| k.as_str()).unwrap_or("");
         match kind {
-            "blendshapes" => BlendshapeFrame::from_json(v)
-                .ok()
-                .map(RendererInput::Blendshape),
+            // Layer-tagged face input (openspec: add-layered-face-composition,
+            // add-ellsa-behavior-face): untagged or `speech` frames are today's speech/live
+            // input; `behavior` comes only as `blendshapes_block`; any other value, including
+            // `affect` (not implemented in this renderer), is refused, never taken as speech.
+            "blendshapes" => match v.get("layer") {
+                None => BlendshapeFrame::from_json(v).ok().map(RendererInput::Blendshape),
+                Some(serde_json::Value::String(l)) if l == "speech" => {
+                    BlendshapeFrame::from_json(v).ok().map(RendererInput::Blendshape)
+                }
+                Some(serde_json::Value::String(l)) if l == "behavior" => Some(RendererInput::Rejected {
+                    code: "behavior_frame",
+                    detail: "behavior input must come as blendshapes_block".into(),
+                }),
+                Some(other) => Some(RendererInput::Rejected {
+                    code: "layer",
+                    detail: format!("unknown blendshapes layer {other}"),
+                }),
+            },
+            "blendshapes_block" => Some(match crate::arkit::BlendshapeBlock::from_json(v) {
+                Ok(block) => RendererInput::BehaviorBlock(block),
+                Err(e) => RendererInput::Rejected { code: e.code, detail: e.detail },
+            }),
             "skeletal_pose" => {
                 let parsed = Self::skeletal_pose_from_json(v);
                 if parsed.is_none() {
@@ -888,6 +982,10 @@ impl CcRenderNode {
 #[derive(Debug)]
 enum RendererInput {
     Blendshape(BlendshapeFrame),
+    /// A validated behavior-layer block for the lane.
+    BehaviorBlock(crate::arkit::BlendshapeBlock),
+    /// A face envelope refused by layer or format: counted, warned, routed nowhere.
+    Rejected { code: &'static str, detail: String },
     Skeletal(SkeletalPose),
     BargeIn,
     Emotion(String),
@@ -1173,6 +1271,8 @@ impl CcRenderNode {
                 *self.last_skel_recv_at.lock() = Some(std::time::Instant::now());
                 self.renderer.push_skeletal_pose(Some(s));
             }
+            Some(RendererInput::BehaviorBlock(block)) => self.accept_behavior_block(block),
+            Some(RendererInput::Rejected { code, detail }) => self.reject_face_input(code, detail),
             Some(RendererInput::Office(cmd)) => self.renderer.office_command(cmd),
             Some(RendererInput::Emotion(emoji)) => {
                 self.idle.lock().set_emotion(&emoji, std::time::Instant::now());
@@ -1188,6 +1288,7 @@ impl CcRenderNode {
                 *anchor = None;
                 // Drop buffered audio too so we don't replay stale TTS.
                 self.audio_buf.lock().cancel();
+                self.barge_behavior();
             }
             None => {}
         }
@@ -1271,6 +1372,7 @@ impl AsyncStreamingNode for CcRenderNode {
             let mut anchor = self.anchor_pts_ms.lock().await;
             *anchor = None;
             self.audio_buf.lock().cancel();
+            self.barge_behavior();
             return Ok(true);
         }
         Ok(false)
@@ -1505,6 +1607,7 @@ impl AsyncStreamingNode for CcRenderNode {
             // Speech content advances only as samples are played. Queue facial
             // frames until their content deadline; fast A2F inference must never
             // overwrite an entire sentence in the renderer watch channel.
+            let mut speech_clock = None;
             let face_was_started = {
                 let mut audio = self.audio_buf.lock();
                 let started = audio.face_started;
@@ -1522,15 +1625,48 @@ impl AsyncStreamingNode for CcRenderNode {
                     self.renderer.push_pose(face);
                     audio.face_started = true;
                 }
+                if self.behavior_seen.load(Ordering::Relaxed) {
+                    speech_clock = Some(Self::speech_clock(&audio));
+                }
                 started
             };
+            // The behavior lane's frame for this tick (ungated). Nothing, and no lock, until
+            // behavior input has arrived: without it every pose below is today's.
+            let behavior = speech_clock.and_then(|clock| {
+                self.behavior.lock().tick(std::time::Instant::now(), unix_ms_now(), clock)
+            });
             // The idle face (blinks, mood) is the live layer every tick: alone in silence,
-            // under the speech mouth while it plays.
+            // under the speech mouth while it plays. The gated behavior frame adds onto it
+            // before speech-over-live composition, so speech keeps the mouth as before.
             if self.config.idle_face {
                 let now = std::time::Instant::now();
-                let live = self.idle.lock().pose(now);
-                let face = self.faces.lock().on_live(live, now);
+                let mut live = self.idle.lock().pose(now);
+                let mut faces = self.faces.lock();
+                if let Some(frame) = &behavior {
+                    self.config.behavior_gate.compose_onto(&mut live, frame, faces.speech_weight(now));
+                }
+                let face = faces.on_live(live, now);
+                drop(faces);
                 self.renderer.push_pose(face);
+            } else if behavior.is_some() || self.behavior_composed.load(Ordering::Relaxed) {
+                // No idle face: the gated frame adds onto the face as composed so far. Not onto
+                // an empty face: the face-bone pass skips an empty pose, and a behavior-only pose
+                // would start it (head gaze, eye aim), changing bones.
+                let now = std::time::Instant::now();
+                let faces = self.faces.lock();
+                let mut face = faces.face(now);
+                let composed = match &behavior {
+                    Some(frame) if !face.weights.is_empty() => {
+                        self.config.behavior_gate.compose_onto(&mut face, frame, faces.speech_weight(now));
+                        true
+                    }
+                    _ => false,
+                };
+                drop(faces);
+                if composed || self.behavior_composed.swap(false, Ordering::Relaxed) {
+                    self.behavior_composed.store(composed, Ordering::Relaxed);
+                    self.renderer.push_pose(face);
+                }
             }
 
             {
@@ -1628,6 +1764,18 @@ impl AsyncStreamingNode for CcRenderNode {
                 };
                 for end in ends {
                     callback(RuntimeData::Json(end))?;
+                }
+            }
+            // Behavior-lane session telemetry: a `behavior_lane_stats` output (visible in the
+            // Observe tab's output peek of this node) every 2 s, and a log line every 20 s.
+            if self.behavior_seen.load(Ordering::Relaxed) {
+                let n = self.behavior_ticks.fetch_add(1, Ordering::Relaxed) + 1;
+                if n % BEHAVIOR_STATS_EVERY == 0 {
+                    let snapshot = self.behavior.lock().snapshot();
+                    if n % (BEHAVIOR_STATS_EVERY * 10) == 0 {
+                        tracing::info!(target: "cc_render::behavior", stats = %snapshot, "behavior lane");
+                    }
+                    callback(RuntimeData::Json(snapshot))?;
                 }
             }
             let total = self.frame_counter.load(Ordering::Relaxed);
@@ -1994,6 +2142,10 @@ mod speech_clock_tests {
 #[cfg(test)]
 #[path = "node_navigation_tests.rs"]
 mod navigation_tests;
+
+#[cfg(test)]
+#[path = "behavior_node_tests.rs"]
+mod behavior_tests;
 
 #[cfg(test)]
 mod realtime_speech_tests {

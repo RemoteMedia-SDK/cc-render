@@ -22,6 +22,8 @@
 //! `avatar-render-cc-physics` cargo features from the host crate are
 //! dropped — the plugin always ships the full renderer + physics stack.
 
+pub mod behavior_gate;
+pub mod behavior_lane;
 pub mod bevy_app;
 pub mod cc5_materials;
 pub mod face_layers;

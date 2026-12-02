@@ -3034,3 +3034,7 @@ pub(crate) fn apply_arkit_face_bones(
         }
     }
 }
+
+#[cfg(test)]
+#[path = "behavior_bones_tests.rs"]
+mod behavior_bones_tests;
