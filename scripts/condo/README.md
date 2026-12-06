@@ -1363,8 +1363,14 @@ into: a shelf, drawer bin, worktop or another prop, in manifest order, with a
 0.5 mm clearance. It stops if any prop would start inside a static collider or
 another prop. It writes `scene-household.json`, which is the articulated condo
 from `scene-entry-door.json` with all 64 props, and `smart-primitives.json`.
-That file records, for each prop, its support, container, hands, action family
-and the pre/effect state for pick-up and set-down. `desk_call.py` adds only the
+That file records, for each prop, the support it actually rests on, its
+container, hands, action family and the pre/effect state for pick-up and
+set-down. `requires_open` lists the parts that must be open first: the drawer
+the prop lies in, or each fridge or cabinet door whose closed panel covers it
+(the yogurt is behind `fridge_main_door`, the ice cream behind
+`fridge_freezer_door`, the dinner plates behind `upper_cabinet_door_0`). The
+rm-call Mini Sims routine reads this file through
+`scene_primitives/household.py`. `desk_call.py` adds only the
 15 props on open surfaces (desk, island and hob). The desk-call package keeps
 the fridge, drawers and cabinets as baked solid blocks, so contents placed
 there would be pushed out. The single baked `workspace_accessories` box is

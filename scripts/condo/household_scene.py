@@ -174,19 +174,49 @@ def interactions(row, position, seated):
     return result
 
 
-def smart_primitive(row, support_owner):
+def covering_parts(scene, row, position):
+    """The door or drawer parts that must be open to reach a prop: its drawer, or each door of
+    its cabinet whose closed panel covers the prop (panel span against the prop's world box)."""
+    container = row['container']
+    if container is None:
+        return []
+    for m in scene.get('mechanisms', []):
+        jointed = [p for p in m['parts'] if p.get('joint')]
+        if any(p['id'] == container for p in jointed):
+            return [container]
+        if m['id'] != container:
+            continue
+        boxes = world_boxes(row, position)
+        lo = [min(b[0][k] for b in boxes) for k in range(3)]
+        hi = [max(b[1][k] for b in boxes) for k in range(3)]
+        covering = []
+        for part in jointed:
+            centres = [[a+b+c for a, b, c in zip(m['placement'], part['position'], col['position'])]
+                       for col in part['colliders']]
+            plo = [min(c[k] - col['half_extents'][k] for c, col in zip(centres, part['colliders'])) for k in range(3)]
+            phi = [max(c[k] + col['half_extents'][k] for c, col in zip(centres, part['colliders'])) for k in range(3)]
+            # The panel's two long axes; its thickness axis faces the room.
+            span = sorted(range(3), key=lambda k: phi[k] - plo[k])[1:]
+            if all(lo[k] < phi[k] and plo[k] < hi[k] for k in span):
+                covering.append(part['id'])
+        if not covering:
+            raise SystemExit(f'no door of {container} covers {row["id"]}')
+        return covering
+    return []                      # a loose container (the fruit bowl) has nothing to open
+
+
+def smart_primitive(row, support_owner, opens):
     """Object-state contract for the planner (MINI-SIMS-PLAN gate G1, item 4)."""
-    rest_on = row['stacked_on'] or (row['container'] if row['container'] not in (None, 'upper_cabinets',
-                                                                                  'kitchen_fridge') else None)
-    home = {'on': rest_on or support_owner}
-    if row['container'] in ('kitchen_fridge', 'upper_cabinets', 'kitchen_drawer_0_2', 'island_drawer_0_1'):
+    home = {'on': support_owner}
+    if row['container'] is not None:
         home['inside'] = row['container']
     return {'family': row['family'], 'area': row['area'], 'home': home,
             'hands': 'both' if row['id'] in TWO_HANDED else 'either',
-            'requires_open': row['container'] if row['container'] in (
-                'kitchen_fridge', 'upper_cabinets', 'kitchen_drawer_0_2', 'island_drawer_0_1') else None,
-            'actions': {'pick_up': {'pre': {'at': 'home', 'hand': 'free'}, 'effect': {'in_hand': True}},
-                        'set_down': {'pre': {'in_hand': True}, 'effect': {'at': 'home'}}},
+            # Every listed part must be open first (a door, or the drawer the prop lies in).
+            'requires_open': opens,
+            'actions': {'pick_up': {'pre': {'at': 'home', 'hand': 'free', 'open': opens},
+                                    'effect': {'in_hand': True}},
+                        'set_down': {'pre': {'in_hand': True, 'open': opens}, 'effect': {'at': 'home'}}},
             'affords': row['affords']}
 
 
@@ -241,7 +271,7 @@ def place(scene, rows):
         placed.append(scene_prop(row, position, owner, seated=row['area'] == 'desk'))
         supports += [(lo, hi, row['id']) for lo, hi in world_boxes(row, position)]
         report[row['id']] = {'rests_on': owner, 'y': round(y, 4),
-                             'smart_primitive': smart_primitive(row, owner)}
+                             'smart_primitive': smart_primitive(row, owner, covering_parts(scene, row, position))}
     return placed, report
 
 
