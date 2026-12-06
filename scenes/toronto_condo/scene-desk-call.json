@@ -985,14 +985,14 @@
     {
       "id": "workspace_accessories",
       "position": [
-        1.3700000047683716,
-        0.809499979019165,
-        -2.9149999618530273
+        1.37,
+        0.8095,
+        -3.18
       ],
       "half_extents": [
-        0.16999995708465576,
-        0.020499974489212036,
-        0.6250001192092896
+        0.17,
+        0.0205,
+        0.36
       ],
       "navigation_obstacle": false
     },
@@ -2614,6 +2614,2993 @@
       "mass_kg": null,
       "replaces_solid": "living_sofa",
       "moves_node": "Living sofa 0"
+    },
+    {
+      "object": {
+        "id": "desk_notebook",
+        "label": "Spiral desk notebook",
+        "position": [
+          1.43,
+          0.788,
+          -2.43
+        ],
+        "half_extents": [
+          0.11,
+          0.018,
+          0.14
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.009,
+              0.0
+            ],
+            "half_extents": [
+              0.11,
+              0.009,
+              0.14
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          -0.48,
+          -0.788,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.009,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              -0.48,
+              -0.788,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "cover",
+            "type": "support",
+            "center": [
+              0.0,
+              0.018,
+              0.0
+            ],
+            "half_extents": [
+              0.1,
+              0.012,
+              0.13
+            ]
+          },
+          {
+            "id": "body",
+            "type": "box",
+            "center": [
+              0.0,
+              0.009,
+              0.0
+            ],
+            "half_extents": [
+              0.11,
+              0.009,
+              0.14
+            ],
+            "grip": "palm_top"
+          },
+          {
+            "id": "edge_px",
+            "type": "segment",
+            "a": [
+              0.11,
+              0.009,
+              -0.098
+            ],
+            "b": [
+              0.11,
+              0.009,
+              0.098
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_nx",
+            "type": "segment",
+            "a": [
+              -0.11,
+              0.009,
+              -0.098
+            ],
+            "b": [
+              -0.11,
+              0.009,
+              0.098
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_pz",
+            "type": "segment",
+            "a": [
+              -0.077,
+              0.009,
+              0.14
+            ],
+            "b": [
+              0.077,
+              0.009,
+              0.14
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_nz",
+            "type": "segment",
+            "a": [
+              -0.077,
+              0.009,
+              -0.14
+            ],
+            "b": [
+              0.077,
+              0.009,
+              -0.14
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the spiral desk notebook on the desk, lifting it close to their body.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a spiral desk notebook in one hand puts it back on the desk and lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/desk_notebook.glb",
+      "sha256": "864234ee6b91316da784a2463afef391a562e48c4b4edda9c448d56be20a22a0",
+      "mass_kg": 0.26,
+      "replaces_nodes": [
+        "Workspace detail notebook cover",
+        "Workspace detail notebook pages"
+      ]
+    },
+    {
+      "object": {
+        "id": "desk_pen",
+        "label": "Click ballpoint pen",
+        "position": [
+          1.425,
+          0.8065,
+          -2.435
+        ],
+        "half_extents": [
+          0.0825,
+          0.009,
+          0.0045
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 27.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.0045,
+              0.0
+            ],
+            "half_extents": [
+              0.0825,
+              0.0045,
+              0.0045
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          -0.4232,
+          -0.8065,
+          -0.2156
+        ],
+        "grasp": [
+          -0.03,
+          0.0045,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              -0.4232,
+              -0.8065,
+              -0.2156
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "barrel",
+            "type": "segment",
+            "a": [
+              -0.055,
+              0.0045,
+              0.0
+            ],
+            "b": [
+              0.035,
+              0.0045,
+              0.0
+            ],
+            "radius": 0.0045,
+            "grip": "pinch"
+          },
+          {
+            "id": "tip",
+            "type": "working_point",
+            "center": [
+              -0.0825,
+              0.0045,
+              0.0
+            ]
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the click ballpoint pen on the desk, lifting it close to their body.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "barrel",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "barrel"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a click ballpoint pen in one hand puts it back on the desk and lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/barrel",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "put_on_notebook",
+            "phases": [
+              {
+                "id": "place",
+                "prompt": "A person holding a click ballpoint pen in one hand lays the pen on the closed notebook in front of them, then lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "desk_notebook/cover",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release",
+                  "onto": "desk_notebook/cover"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/desk_pen.glb",
+      "sha256": "92710aec7c4666a67bd9c9f651b630fdd0899eb17f19f34ff2ead0e1b3399d2a",
+      "mass_kg": 0.012,
+      "replaces_nodes": [
+        "Workspace detail pen"
+      ]
+    },
+    {
+      "object": {
+        "id": "desk_coaster",
+        "label": "Cork coaster",
+        "position": [
+          1.4,
+          0.788,
+          -3.66
+        ],
+        "half_extents": [
+          0.05,
+          0.005,
+          0.05
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.0025,
+              -0.0
+            ],
+            "half_extents": [
+              0.05,
+              0.0025,
+              0.05
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          -0.45,
+          -0.788,
+          0.0
+        ],
+        "grasp": [
+          0.05,
+          0.0025,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              -0.45,
+              -0.788,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "top",
+            "type": "support",
+            "center": [
+              0.0,
+              0.005,
+              0.0
+            ],
+            "half_extents": [
+              0.035,
+              0.015,
+              0.035
+            ]
+          },
+          {
+            "id": "edge",
+            "type": "point",
+            "center": [
+              0.05,
+              0.0025,
+              0.0
+            ],
+            "radius": 0.01,
+            "grip": "pinch"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the cork coaster on the desk, lifting it close to their body.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "edge",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "edge"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a cork coaster in one hand puts it back on the desk and lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/edge",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/desk_coaster.glb",
+      "sha256": "f71ebf06c9a20f9d90e7cecbc24b8ab8ba2b9e96e2183b3259c684c60af65733",
+      "mass_kg": 0.015
+    },
+    {
+      "object": {
+        "id": "desk_mug",
+        "label": "Coffee mug",
+        "position": [
+          1.4,
+          0.7935,
+          -3.66
+        ],
+        "half_extents": [
+          0.08,
+          0.1015,
+          0.045
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": -120.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.05075,
+              -0.0
+            ],
+            "half_extents": [
+              0.045,
+              0.05075,
+              0.045
+            ],
+            "cylinder": true
+          },
+          {
+            "position": [
+              0.062,
+              0.057,
+              0.0
+            ],
+            "half_extents": [
+              0.018,
+              0.034,
+              0.006
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.225,
+          -0.7935,
+          0.3897
+        ],
+        "grasp": [
+          0.074,
+          0.058,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.225,
+              -0.7935,
+              0.3897
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "handle",
+            "type": "segment",
+            "a": [
+              0.074,
+              0.042,
+              0.0
+            ],
+            "b": [
+              0.074,
+              0.074,
+              0.0
+            ],
+            "radius": 0.012,
+            "grip": "power",
+            "palm": [
+              -1,
+              0,
+              0
+            ],
+            "upright": true
+          },
+          {
+            "id": "body",
+            "type": "segment",
+            "a": [
+              0.0,
+              0.03,
+              0.0
+            ],
+            "b": [
+              0.0,
+              0.075,
+              0.0
+            ],
+            "radius": 0.045,
+            "grip": "power",
+            "upright": true
+          },
+          {
+            "id": "rim",
+            "type": "working_point",
+            "center": [
+              -0.045,
+              0.1,
+              0.0
+            ]
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the coffee mug on the desk, lifting it close to their body.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "handle"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a coffee mug in one hand puts it back on the desk and lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "put_on_coaster",
+            "phases": [
+              {
+                "id": "place",
+                "prompt": "A person holding a coffee mug in one hand sets the mug down on the cork coaster in front of them, then lowers their empty hand.",
+                "hands": "either",
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "desk_coaster/top",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release",
+                  "onto": "desk_coaster/top"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/desk_mug.glb",
+      "sha256": "701837c71962bb9980bd9538822637fdb9ea46dc45b6df508950cacfefc1cf6e",
+      "mass_kg": 0.32
+    },
+    {
+      "object": {
+        "id": "cutting_board",
+        "label": "Walnut cutting board",
+        "position": [
+          -3.32,
+          0.9755,
+          -0.5
+        ],
+        "half_extents": [
+          0.14,
+          0.025,
+          0.2
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.0125,
+              0.0
+            ],
+            "half_extents": [
+              0.14,
+              0.0125,
+              0.2
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.7,
+          -0.9755,
+          0.0
+        ],
+        "grasp": [
+          0.14,
+          0.0125,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.7,
+              -0.9755,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "surface",
+            "type": "support",
+            "center": [
+              0.0,
+              0.025,
+              0.0
+            ],
+            "half_extents": [
+              0.12,
+              0.02,
+              0.17
+            ]
+          },
+          {
+            "id": "edge_px",
+            "type": "segment",
+            "a": [
+              0.14,
+              0.0125,
+              -0.14
+            ],
+            "b": [
+              0.14,
+              0.0125,
+              0.14
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_nx",
+            "type": "segment",
+            "a": [
+              -0.14,
+              0.0125,
+              -0.14
+            ],
+            "b": [
+              -0.14,
+              0.0125,
+              0.14
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_pz",
+            "type": "segment",
+            "a": [
+              -0.098,
+              0.0125,
+              0.2
+            ],
+            "b": [
+              0.098,
+              0.0125,
+              0.2
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          },
+          {
+            "id": "edge_nz",
+            "type": "segment",
+            "a": [
+              -0.098,
+              0.0125,
+              -0.2
+            ],
+            "b": [
+              0.098,
+              0.0125,
+              -0.2
+            ],
+            "radius": 0.015,
+            "grip": "pinch"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches forward with both hands, grips the walnut cutting board on the kitchen island by its sides and lifts it in front of their body.",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "edge_nz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  },
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "LeftHand"
+                    ],
+                    "zone": "edge_pz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "edge_nz"
+                    },
+                    {
+                      "joint": "LeftHand",
+                      "zone": "edge_pz"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a walnut cutting board in both hands lowers it on the kitchen island and lets go with both hands.",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/edge_nz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  },
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "LeftHand"
+                    ],
+                    "zone": "@home/edge_pz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/cutting_board.glb",
+      "sha256": "b7431dfba7b3033d1776499c7a462cd1d0c57d1c29abc827e4ad495949b9a662",
+      "mass_kg": 1.1
+    },
+    {
+      "object": {
+        "id": "chef_knife",
+        "label": "Chef knife",
+        "position": [
+          -3.3,
+          1.001,
+          -0.5
+        ],
+        "half_extents": [
+          0.175,
+          0.018,
+          0.022
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 90.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              -0.06,
+              0.009,
+              0.0
+            ],
+            "half_extents": [
+              0.105,
+              0.003,
+              0.022
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.11,
+              0.009,
+              0.0015
+            ],
+            "half_extents": [
+              0.065,
+              0.009,
+              0.012
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.0,
+          -1.001,
+          0.68
+        ],
+        "grasp": [
+          0.115,
+          0.009,
+          0.0015
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.0,
+              -1.001,
+              0.68
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "handle",
+            "type": "segment",
+            "a": [
+              0.065,
+              0.009,
+              0.0015
+            ],
+            "b": [
+              0.165,
+              0.009,
+              0.0015
+            ],
+            "radius": 0.011,
+            "grip": "power",
+            "palm": [
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "id": "tip",
+            "type": "working_point",
+            "center": [
+              -0.165,
+              0.009,
+              0.004
+            ]
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the chef knife on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "handle"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a chef knife in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "put_on_board",
+            "phases": [
+              {
+                "id": "place",
+                "prompt": "A person holding a chef knife in one hand lays the knife on the cutting board in front of them, then lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "cutting_board/surface",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release",
+                  "onto": "cutting_board/surface"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/chef_knife.glb",
+      "sha256": "577bfb8131e1926b85f6a102d832a3d1a00eb718d5f3fb6027436e0549c0c71d",
+      "mass_kg": 0.18
+    },
+    {
+      "object": {
+        "id": "fruit_bowl",
+        "label": "Stoneware fruit bowl",
+        "position": [
+          -3.32,
+          0.9755,
+          0.45
+        ],
+        "half_extents": [
+          0.124,
+          0.085,
+          0.124
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.006,
+              -0.0
+            ],
+            "half_extents": [
+              0.07,
+              0.006,
+              0.07
+            ],
+            "cylinder": true
+          },
+          {
+            "position": [
+              0.118,
+              0.0485,
+              0.0
+            ],
+            "half_extents": [
+              0.006,
+              0.0365,
+              0.08
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              -0.118,
+              0.0485,
+              0.0
+            ],
+            "half_extents": [
+              0.006,
+              0.0365,
+              0.08
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0485,
+              -0.118
+            ],
+            "half_extents": [
+              0.08,
+              0.0365,
+              0.006
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0485,
+              0.118
+            ],
+            "half_extents": [
+              0.08,
+              0.0365,
+              0.006
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.7,
+          -0.9755,
+          0.0
+        ],
+        "grasp": [
+          0.128,
+          0.08,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.7,
+              -0.9755,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "basin",
+            "type": "support",
+            "center": [
+              0.0,
+              0.012,
+              0.0
+            ],
+            "half_extents": [
+              0.06,
+              0.08,
+              0.06
+            ]
+          },
+          {
+            "id": "rim_px",
+            "type": "point",
+            "center": [
+              0.128,
+              0.08,
+              0.0
+            ],
+            "radius": 0.02,
+            "grip": "pinch"
+          },
+          {
+            "id": "rim_nx",
+            "type": "point",
+            "center": [
+              -0.128,
+              0.08,
+              0.0
+            ],
+            "radius": 0.02,
+            "grip": "pinch"
+          },
+          {
+            "id": "rim_pz",
+            "type": "point",
+            "center": [
+              0.0,
+              0.08,
+              0.128
+            ],
+            "radius": 0.02,
+            "grip": "pinch"
+          },
+          {
+            "id": "rim_nz",
+            "type": "point",
+            "center": [
+              0.0,
+              0.08,
+              -0.128
+            ],
+            "radius": 0.02,
+            "grip": "pinch"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches forward with both hands, grips the stoneware fruit bowl on the kitchen island by its sides and lifts it in front of their body.",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "rim_nz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  },
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "LeftHand"
+                    ],
+                    "zone": "rim_pz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "rim_nz"
+                    },
+                    {
+                      "joint": "LeftHand",
+                      "zone": "rim_pz"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a stoneware fruit bowl in both hands lowers it on the kitchen island and lets go with both hands.",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/rim_nz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  },
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "LeftHand"
+                    ],
+                    "zone": "@home/rim_pz",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/fruit_bowl.glb",
+      "sha256": "514978c17f928dcb69ae372751f79581a739b4f9bdc54712ae95fc71136e4f83",
+      "mass_kg": 0.6
+    },
+    {
+      "object": {
+        "id": "apple_1",
+        "label": "Apple",
+        "position": [
+          -3.27,
+          0.988,
+          0.45
+        ],
+        "half_extents": [
+          0.036,
+          0.068,
+          0.036
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.034,
+              -0.0
+            ],
+            "half_extents": [
+              0.036,
+              0.034,
+              0.036
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.65,
+          -0.988,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.034,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.65,
+              -0.988,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "body",
+            "type": "point",
+            "center": [
+              0.0,
+              0.034,
+              0.0
+            ],
+            "radius": 0.038,
+            "grip": "power"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the apple on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a apple in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/apple_1.glb",
+      "sha256": "bb81983ef3a8b88587775c9f66c2ab893c6639146a36f7daedf066e491c120d3",
+      "mass_kg": 0.18
+    },
+    {
+      "object": {
+        "id": "apple_2",
+        "label": "Apple",
+        "position": [
+          -3.345,
+          0.988,
+          0.4933
+        ],
+        "half_extents": [
+          0.036,
+          0.068,
+          0.036
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.034,
+              -0.0
+            ],
+            "half_extents": [
+              0.036,
+              0.034,
+              0.036
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.725,
+          -0.988,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.034,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.725,
+              -0.988,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "body",
+            "type": "point",
+            "center": [
+              0.0,
+              0.034,
+              0.0
+            ],
+            "radius": 0.038,
+            "grip": "power"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the apple on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a apple in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/apple_2.glb",
+      "sha256": "a303004a73ccae2471c94362850dc693720061ca4991670621f99edc4c507790",
+      "mass_kg": 0.18
+    },
+    {
+      "object": {
+        "id": "orange_1",
+        "label": "Orange",
+        "position": [
+          -3.345,
+          0.988,
+          0.4067
+        ],
+        "half_extents": [
+          0.036,
+          0.07,
+          0.036
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.035,
+              -0.0
+            ],
+            "half_extents": [
+              0.036,
+              0.035,
+              0.036
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.725,
+          -0.988,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.035,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.725,
+              -0.988,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "body",
+            "type": "point",
+            "center": [
+              0.0,
+              0.035,
+              0.0
+            ],
+            "radius": 0.037,
+            "grip": "power"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the orange on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a orange in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/orange_1.glb",
+      "sha256": "b65a99aa09c4bcb9172e03ac21eb0486cb2c27d8f494bdcc3e156e4a7dd2400e",
+      "mass_kg": 0.2
+    },
+    {
+      "object": {
+        "id": "orange_2",
+        "label": "Orange",
+        "position": [
+          -3.32,
+          1.0585,
+          0.45
+        ],
+        "half_extents": [
+          0.036,
+          0.07,
+          0.036
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.035,
+              -0.0
+            ],
+            "half_extents": [
+              0.036,
+              0.035,
+              0.036
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.7,
+          -1.0585,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.035,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.7,
+              -1.0585,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "body",
+            "type": "point",
+            "center": [
+              0.0,
+              0.035,
+              0.0
+            ],
+            "radius": 0.037,
+            "grip": "power"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the orange on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a orange in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/orange_2.glb",
+      "sha256": "2fed442692b56738958d3432f7c5629b5a9734a889da47bec9142995eb8d773c",
+      "mass_kg": 0.2
+    },
+    {
+      "object": {
+        "id": "apple_3",
+        "label": "Apple",
+        "position": [
+          -3.24,
+          0.9755,
+          0.7
+        ],
+        "half_extents": [
+          0.036,
+          0.068,
+          0.036
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 0.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.034,
+              -0.0
+            ],
+            "half_extents": [
+              0.036,
+              0.034,
+              0.036
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.62,
+          -0.9755,
+          0.0
+        ],
+        "grasp": [
+          0,
+          0.034,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.62,
+              -0.9755,
+              0.0
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "body",
+            "type": "point",
+            "center": [
+              0.0,
+              0.034,
+              0.0
+            ],
+            "radius": 0.038,
+            "grip": "power"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the apple on the kitchen island, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "body"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a apple in one hand puts it back on the kitchen island and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/body",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "put_in_bowl",
+            "phases": [
+              {
+                "id": "place",
+                "prompt": "A person holding a apple in one hand puts the apple in the fruit bowl in front of them, then lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "fruit_bowl/basin",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release",
+                  "onto": "fruit_bowl/basin"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/apple_3.glb",
+      "sha256": "beda4cce328108ca220ff0ad5b18c2bb46b522eaae58f36782eb804e6a467f12",
+      "mass_kg": 0.18
+    },
+    {
+      "object": {
+        "id": "saucepan",
+        "label": "Steel saucepan",
+        "position": [
+          -5.68,
+          0.97655,
+          0.91
+        ],
+        "half_extents": [
+          0.275,
+          0.106,
+          0.086
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 90.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.002,
+              -0.0
+            ],
+            "half_extents": [
+              0.085,
+              0.002,
+              0.085
+            ],
+            "cylinder": true
+          },
+          {
+            "position": [
+              0.083,
+              0.0525,
+              0.0
+            ],
+            "half_extents": [
+              0.003,
+              0.0485,
+              0.05976
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              -0.083,
+              0.0525,
+              0.0
+            ],
+            "half_extents": [
+              0.003,
+              0.0485,
+              0.05976
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0525,
+              -0.083
+            ],
+            "half_extents": [
+              0.05976,
+              0.0485,
+              0.003
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0525,
+              0.083
+            ],
+            "half_extents": [
+              0.05976,
+              0.0485,
+              0.003
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.18,
+              0.098,
+              0.0
+            ],
+            "half_extents": [
+              0.095,
+              0.008,
+              0.011
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.0,
+          -0.9765,
+          0.96
+        ],
+        "grasp": [
+          0.2,
+          0.102,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.0,
+              -0.9765,
+              0.96
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "handle",
+            "type": "segment",
+            "a": [
+              0.13,
+              0.098,
+              0.0
+            ],
+            "b": [
+              0.26,
+              0.106,
+              0.0
+            ],
+            "radius": 0.012,
+            "grip": "power",
+            "palm": [
+              0,
+              -1,
+              0
+            ],
+            "upright": true
+          },
+          {
+            "id": "basin",
+            "type": "support",
+            "center": [
+              0.0,
+              0.004,
+              0.0
+            ],
+            "half_extents": [
+              0.07,
+              0.09,
+              0.07
+            ]
+          },
+          {
+            "id": "rim",
+            "type": "support",
+            "center": [
+              0.0,
+              0.101,
+              0.0
+            ],
+            "half_extents": [
+              0.07,
+              0.012,
+              0.07
+            ]
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the steel saucepan on the stove, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "handle"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a steel saucepan in one hand puts it back on the stove and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/saucepan.glb",
+      "sha256": "7e5efcf91cdbd39a7f12b521156566e2272b0e3c65f26784de226768dfcc05b5",
+      "mass_kg": 1.0
+    },
+    {
+      "object": {
+        "id": "saucepan_lid",
+        "label": "Glass saucepan lid",
+        "position": [
+          -5.68,
+          1.08305,
+          0.91
+        ],
+        "half_extents": [
+          0.091,
+          0.058,
+          0.091
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": 90.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.015,
+              -0.0
+            ],
+            "half_extents": [
+              0.091,
+              0.015,
+              0.091
+            ],
+            "cylinder": true
+          },
+          {
+            "position": [
+              0.0,
+              0.044,
+              -0.0
+            ],
+            "half_extents": [
+              0.016,
+              0.014,
+              0.016
+            ],
+            "cylinder": true
+          }
+        ],
+        "approach": [
+          0.0,
+          -1.083,
+          0.96
+        ],
+        "grasp": [
+          0,
+          0.051,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.0,
+              -1.083,
+              0.96
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "knob",
+            "type": "segment",
+            "a": [
+              0.0,
+              0.046,
+              0.0
+            ],
+            "b": [
+              0.0,
+              0.056,
+              0.0
+            ],
+            "radius": 0.017,
+            "grip": "pinch"
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the glass saucepan lid on the stove, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "knob",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "knob"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a glass saucepan lid in one hand puts it back on the stove and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/knob",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "cover_pot",
+            "phases": [
+              {
+                "id": "place",
+                "prompt": "A person holding a glass saucepan lid in one hand puts the glass lid on the saucepan in front of them, then lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "saucepan/rim",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release",
+                  "onto": "saucepan/rim"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/saucepan_lid.glb",
+      "sha256": "3c09da4642cb7b4e0b450a10b884d22d38303c136300abde937d9f7e70b87c34",
+      "mass_kg": 0.35
+    },
+    {
+      "object": {
+        "id": "frying_pan",
+        "label": "Nonstick frying pan",
+        "position": [
+          -5.38,
+          0.97655,
+          1.21
+        ],
+        "half_extents": [
+          0.345,
+          0.067,
+          0.124
+        ],
+        "color": [
+          0.6,
+          0.6,
+          0.6
+        ],
+        "yaw_deg": -20.0,
+        "dynamic": true,
+        "parts": [
+          {
+            "position": [
+              0.0,
+              0.002,
+              -0.0
+            ],
+            "half_extents": [
+              0.11,
+              0.002,
+              0.11
+            ],
+            "cylinder": true
+          },
+          {
+            "position": [
+              0.121,
+              0.0245,
+              0.0
+            ],
+            "half_extents": [
+              0.003,
+              0.0205,
+              0.08712
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              -0.121,
+              0.0245,
+              0.0
+            ],
+            "half_extents": [
+              0.003,
+              0.0205,
+              0.08712
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0245,
+              -0.121
+            ],
+            "half_extents": [
+              0.08712,
+              0.0205,
+              0.003
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.0,
+              0.0245,
+              0.121
+            ],
+            "half_extents": [
+              0.08712,
+              0.0205,
+              0.003
+            ],
+            "cylinder": false
+          },
+          {
+            "position": [
+              0.235,
+              0.058,
+              0.0
+            ],
+            "half_extents": [
+              0.11,
+              0.009,
+              0.012
+            ],
+            "cylinder": false
+          }
+        ],
+        "approach": [
+          0.6202,
+          -0.9765,
+          -0.2257
+        ],
+        "grasp": [
+          0.25,
+          0.064,
+          0
+        ],
+        "seat": null,
+        "surface": null,
+        "zones": [
+          {
+            "id": "approach",
+            "type": "point",
+            "center": [
+              0.6202,
+              -0.9765,
+              -0.2257
+            ],
+            "radius": 0.25
+          },
+          {
+            "id": "handle",
+            "type": "segment",
+            "a": [
+              0.18,
+              0.052,
+              0.0
+            ],
+            "b": [
+              0.32,
+              0.072,
+              0.0
+            ],
+            "radius": 0.012,
+            "grip": "power",
+            "palm": [
+              0,
+              -1,
+              0
+            ]
+          },
+          {
+            "id": "basin",
+            "type": "support",
+            "center": [
+              0.0,
+              0.004,
+              0.0
+            ],
+            "half_extents": [
+              0.09,
+              0.04,
+              0.09
+            ]
+          }
+        ],
+        "interactions": [
+          {
+            "id": "pick_up",
+            "phases": [
+              {
+                "id": "reach",
+                "prompt": "A person reaches out with one hand and picks up the nonstick frying pan on the stove, lifting it close to their body.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "attach",
+                  "anchors": [
+                    {
+                      "joint": "RightHand",
+                      "zone": "handle"
+                    }
+                  ]
+                },
+                "timeout_s": 10
+              }
+            ]
+          },
+          {
+            "id": "set_down",
+            "phases": [
+              {
+                "id": "return",
+                "prompt": "A person holding a nonstick frying pan in one hand puts it back on the stove and lowers their empty hand.",
+                "hands": "either",
+                "stand_at": {
+                  "zone": "approach"
+                },
+                "relations": [
+                  {
+                    "kind": "touch",
+                    "joints": [
+                      "RightHand"
+                    ],
+                    "zone": "@home/handle",
+                    "window_s": [
+                      0,
+                      9
+                    ],
+                    "min_frames": 3,
+                    "tolerance_m": 0.08
+                  }
+                ],
+                "transition": {
+                  "kind": "release"
+                },
+                "timeout_s": 10
+              }
+            ]
+          }
+        ]
+      },
+      "geometry": "interaction-authoring/household/frying_pan.glb",
+      "sha256": "a0a26ad551eef9523fdf65907b9e38acf563b26eece2a0c6cea070540d19da8b",
+      "mass_kg": 0.9
     }
   ],
   "video_screens": [

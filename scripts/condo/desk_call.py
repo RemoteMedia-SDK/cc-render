@@ -4,6 +4,10 @@
 """
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent))
+from household_scene import add_open_surface_props
 
 SCENE = Path(__file__).resolve().parents[2] / 'scenes/toronto_condo'
 NODE = 'Workspace detail curved upholstered desk chair'
@@ -77,6 +81,10 @@ def main():
     solids = {s['id']: s for s in scene['solids']}
     chair = chair_prop(solids['workspace_chair'])
     scene.setdefault('props', []).extend([chair, sofa_prop(solids['living_sofa'])])
+    # Loose, graspable desk set (notebook, pen, mug, coaster), island prep and hob cookware
+    # (household_props.py). Fridge, drawer and cabinet contents need the articulated
+    # package: see scene-household.json.
+    add_open_surface_props(scene)
     # Approach the monitor from the aisle, already facing into the workstation.
     # Keeping this distinct from the chair's forward edge avoids walking into
     # the narrow slot and turning through 180 degrees in front of the seat.

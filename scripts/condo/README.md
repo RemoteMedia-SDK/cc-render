@@ -1330,6 +1330,70 @@ one pre-existing failure in `test_root_acceptance_does_not_rewrite_the_candidate
 its text slice includes unrelated methods; both scanned source and test are
 unchanged from HEAD. The ownership gate has not been weakened.
 
+## Household props: desk set, food, dishware, cutlery and cookware
+
+`household_props.py` authors 64 loose props in Blender, each its own GLB under
+`interaction-authoring/household/` with compound colliders, an estimated mass,
+grasp zones (power, pinch or palm-top, with a palm direction and upright carry
+where it applies) and support zones that other props can be released onto.
+`props.json` is the manifest; `household-props.blend` is the editable source,
+laid out at the home poses.
+
+```sh
+blender --background --python-exit-code 1 --python scripts/condo/household_props.py -- /tmp/household-preview
+python scripts/condo/household_scene.py
+python scripts/condo/desk_call.py
+```
+
+- **Desk:** a spiral notebook and click pen that replace the baked notebook and
+  pen meshes at the same footprint, plus a coffee mug on a cork coaster.
+- **Island and hob:** a walnut board with a chef knife, a fruit bowl with
+  apples and oranges, and a saucepan with a glass lid and a frying pan.
+- **Refrigerator:** milk, orange juice, eggs, four yogurts, butter, cheese,
+  leftovers, jam, two cans and crisper vegetables, plus gelato and peas in the
+  freezer.
+- **Drawers:** a cutlery tray with knives, forks and nested spoons in
+  `kitchen_drawer_0_2`, and a wooden spoon, spatula and ladle in
+  `island_drawer_0_1`.
+- **Wall cabinets:** stacked dinner plates, side plates and bowls, glasses,
+  two mugs, cereal and a coffee canister.
+
+`household_scene.py` rests every prop on the colliders of the package it goes
+into: a shelf, drawer bin, worktop or another prop, in manifest order, with a
+0.5 mm clearance. It stops if any prop would start inside a static collider or
+another prop. It writes `scene-household.json`, which is the articulated condo
+from `scene-entry-door.json` with all 64 props, and `smart-primitives.json`.
+That file records, for each prop, its support, container, hands, action family
+and the pre/effect state for pick-up and set-down. `desk_call.py` adds only the
+15 props on open surfaces (desk, island and hob). The desk-call package keeps
+the fridge, drawers and cabinets as baked solid blocks, so contents placed
+there would be pushed out. The single baked `workspace_accessories` box is
+trimmed to the keyboard, mouse and mat so the loose notebook and pen don't
+start inside it.
+
+Each prop declares `pick_up` and `set_down`. Single-hand phases use
+`hands: either`. The board, tray, bowl and leftovers container take both hands,
+assigned from the side the person stands on. A few props also declare a
+placement onto another prop: the pen on the notebook, the mug on the coaster,
+the lid on the saucepan, the knife on the board and an apple into the bowl.
+These are declared outcomes; no pose, path or object motion is authored.
+
+`household_props_settle_where_authored` (Rust) loads both packages through the
+normal validation and asset-hash path. It holds the mechanisms closed and checks
+that every loose prop stays within 6 mm sideways and 0.05 rad of its home after 5 s
+of physics, and has come to rest. Rapier's default resting contact settles a few
+millimetres deep and the sink adds up through a stack;
+`resting_contacts_sink_a_bounded_amount_per_layer` measures this (at most 4.4 mm a
+layer). So a prop may sink a further 5 mm for each loose prop beneath it, following
+`rests_on` in `smart-primitives.json`: a stack of four plates visibly sits up to
+about 1 cm lower than authored. The ladle rests on its bowl and the end of its
+handle, as a real one does.
+
+Limits: masses are estimates. Colliders are boxes and Y-axis cylinders, and
+vessels use a floor and four walls. Liquids, food inside containers and
+attached lids are visual only. No H3 demonstrations or motion-library
+primitives exist yet for the new objects.
+
 ## Baked sky-light diagnostic
 
 The separate `scene-lightmap.json` package tests static sky irradiance on the

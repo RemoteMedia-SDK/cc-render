@@ -1,0 +1,5301 @@
+{
+ "schema_version": 1,
+ "coordinates": "runtime X east Y up Z south; metres; prop origin at the centre of its resting base",
+ "source": "Original procedural condo household prop",
+ "props": [
+  {
+   "id": "desk_notebook",
+   "label": "Spiral desk notebook",
+   "area": "desk",
+   "family": "lift_flat",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/desk_notebook.glb",
+   "sha256": "864234ee6b91316da784a2463afef391a562e48c4b4edda9c448d56be20a22a0",
+   "mass_kg": 0.26,
+   "home": [
+    1.43,
+    0.787,
+    -2.43
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.11,
+    0.018,
+    0.14
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.009,
+      0.0
+     ],
+     "half_extents": [
+      0.11,
+      0.009,
+      0.14
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "cover",
+     "type": "support",
+     "center": [
+      0.0,
+      0.018,
+      0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.012,
+      0.13
+     ]
+    },
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.009,
+      0.0
+     ],
+     "half_extents": [
+      0.11,
+      0.009,
+      0.14
+     ],
+     "grip": "palm_top"
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.11,
+      0.009,
+      -0.098
+     ],
+     "b": [
+      0.11,
+      0.009,
+      0.098
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.11,
+      0.009,
+      -0.098
+     ],
+     "b": [
+      -0.11,
+      0.009,
+      0.098
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.077,
+      0.009,
+      0.14
+     ],
+     "b": [
+      0.077,
+      0.009,
+      0.14
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.077,
+      0.009,
+      -0.14
+     ],
+     "b": [
+      0.077,
+      0.009,
+      -0.14
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.009,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "desk_pen",
+   "label": "Click ballpoint pen",
+   "area": "desk",
+   "family": "lift_small",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/desk_pen.glb",
+   "sha256": "92710aec7c4666a67bd9c9f651b630fdd0899eb17f19f34ff2ead0e1b3399d2a",
+   "mass_kg": 0.012,
+   "home": [
+    1.425,
+    0.805,
+    -2.435
+   ],
+   "yaw_deg": 27.0,
+   "half_extents": [
+    0.0825,
+    0.009,
+    0.0045
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0045,
+      0.0
+     ],
+     "half_extents": [
+      0.0825,
+      0.0045,
+      0.0045
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "barrel",
+     "type": "segment",
+     "a": [
+      -0.055,
+      0.0045,
+      0.0
+     ],
+     "b": [
+      0.035,
+      0.0045,
+      0.0
+     ],
+     "radius": 0.0045,
+     "grip": "pinch"
+    },
+    {
+     "id": "tip",
+     "type": "working_point",
+     "center": [
+      -0.0825,
+      0.0045,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    -0.03,
+    0.0045,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "desk_coaster",
+   "label": "Cork coaster",
+   "area": "desk",
+   "family": "lift_flat",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/desk_coaster.glb",
+   "sha256": "f71ebf06c9a20f9d90e7cecbc24b8ab8ba2b9e96e2183b3259c684c60af65733",
+   "mass_kg": 0.015,
+   "home": [
+    1.4,
+    0.787,
+    -3.66
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.05,
+    0.005,
+    0.05
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0025,
+      -0.0
+     ],
+     "half_extents": [
+      0.05,
+      0.0025,
+      0.05
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "top",
+     "type": "support",
+     "center": [
+      0.0,
+      0.005,
+      0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.015,
+      0.035
+     ]
+    },
+    {
+     "id": "edge",
+     "type": "point",
+     "center": [
+      0.05,
+      0.0025,
+      0.0
+     ],
+     "radius": 0.01,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.05,
+    0.0025,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "desk_mug",
+   "label": "Coffee mug",
+   "area": "desk",
+   "family": "lift_mug",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/desk_mug.glb",
+   "sha256": "701837c71962bb9980bd9538822637fdb9ea46dc45b6df508950cacfefc1cf6e",
+   "mass_kg": 0.32,
+   "home": [
+    1.4,
+    0.792,
+    -3.66
+   ],
+   "yaw_deg": -120.0,
+   "half_extents": [
+    0.08,
+    0.1015,
+    0.045
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05075,
+      -0.0
+     ],
+     "half_extents": [
+      0.045,
+      0.05075,
+      0.045
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.062,
+      0.057,
+      0.0
+     ],
+     "half_extents": [
+      0.018,
+      0.034,
+      0.006
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.074,
+      0.042,
+      0.0
+     ],
+     "b": [
+      0.074,
+      0.074,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "power",
+     "palm": [
+      -1,
+      0,
+      0
+     ],
+     "upright": true
+    },
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "radius": 0.045,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.045,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.058,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cutting_board",
+   "label": "Walnut cutting board",
+   "area": "island",
+   "family": "lift_flat",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cutting_board.glb",
+   "sha256": "b7431dfba7b3033d1776499c7a462cd1d0c57d1c29abc827e4ad495949b9a662",
+   "mass_kg": 1.1,
+   "home": [
+    -3.32,
+    0.975,
+    -0.5
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.14,
+    0.025,
+    0.2
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0125,
+      0.0
+     ],
+     "half_extents": [
+      0.14,
+      0.0125,
+      0.2
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.025,
+      0.0
+     ],
+     "half_extents": [
+      0.12,
+      0.02,
+      0.17
+     ]
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.14,
+      0.0125,
+      -0.14
+     ],
+     "b": [
+      0.14,
+      0.0125,
+      0.14
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.14,
+      0.0125,
+      -0.14
+     ],
+     "b": [
+      -0.14,
+      0.0125,
+      0.14
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.098,
+      0.0125,
+      0.2
+     ],
+     "b": [
+      0.098,
+      0.0125,
+      0.2
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.098,
+      0.0125,
+      -0.2
+     ],
+     "b": [
+      0.098,
+      0.0125,
+      -0.2
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.14,
+    0.0125,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "chef_knife",
+   "label": "Chef knife",
+   "area": "island",
+   "family": "lift_small",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/chef_knife.glb",
+   "sha256": "577bfb8131e1926b85f6a102d832a3d1a00eb718d5f3fb6027436e0549c0c71d",
+   "mass_kg": 0.18,
+   "home": [
+    -3.3,
+    1.0,
+    -0.5
+   ],
+   "yaw_deg": 90.0,
+   "half_extents": [
+    0.175,
+    0.018,
+    0.022
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.06,
+      0.009,
+      0.0
+     ],
+     "half_extents": [
+      0.105,
+      0.003,
+      0.022
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.11,
+      0.009,
+      0.0015
+     ],
+     "half_extents": [
+      0.065,
+      0.009,
+      0.012
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.065,
+      0.009,
+      0.0015
+     ],
+     "b": [
+      0.165,
+      0.009,
+      0.0015
+     ],
+     "radius": 0.011,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "tip",
+     "type": "working_point",
+     "center": [
+      -0.165,
+      0.009,
+      0.004
+     ]
+    }
+   ],
+   "grasp": [
+    0.115,
+    0.009,
+    0.0015
+   ],
+   "affords": []
+  },
+  {
+   "id": "fruit_bowl",
+   "label": "Stoneware fruit bowl",
+   "area": "island",
+   "family": "lift_vase",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/fruit_bowl.glb",
+   "sha256": "514978c17f928dcb69ae372751f79581a739b4f9bdc54712ae95fc71136e4f83",
+   "mass_kg": 0.6,
+   "home": [
+    -3.32,
+    0.975,
+    0.45
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.124,
+    0.085,
+    0.124
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.006,
+      -0.0
+     ],
+     "half_extents": [
+      0.07,
+      0.006,
+      0.07
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.118,
+      0.0485,
+      0.0
+     ],
+     "half_extents": [
+      0.006,
+      0.0365,
+      0.08
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      -0.118,
+      0.0485,
+      0.0
+     ],
+     "half_extents": [
+      0.006,
+      0.0365,
+      0.08
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0485,
+      -0.118
+     ],
+     "half_extents": [
+      0.08,
+      0.0365,
+      0.006
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0485,
+      0.118
+     ],
+     "half_extents": [
+      0.08,
+      0.0365,
+      0.006
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.012,
+      0.0
+     ],
+     "half_extents": [
+      0.06,
+      0.08,
+      0.06
+     ]
+    },
+    {
+     "id": "rim_px",
+     "type": "point",
+     "center": [
+      0.128,
+      0.08,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "rim_nx",
+     "type": "point",
+     "center": [
+      -0.128,
+      0.08,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "rim_pz",
+     "type": "point",
+     "center": [
+      0.0,
+      0.08,
+      0.128
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "rim_nz",
+     "type": "point",
+     "center": [
+      0.0,
+      0.08,
+      -0.128
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.128,
+    0.08,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "apple_1",
+   "label": "Apple",
+   "area": "island",
+   "family": "lift_vase",
+   "container": "fruit_bowl",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/apple_1.glb",
+   "sha256": "bb81983ef3a8b88587775c9f66c2ab893c6639146a36f7daedf066e491c120d3",
+   "mass_kg": 0.18,
+   "home": [
+    -3.27,
+    0.987,
+    0.45
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.068,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.034,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.034,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.034,
+      0.0
+     ],
+     "radius": 0.038,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.034,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "apple_2",
+   "label": "Apple",
+   "area": "island",
+   "family": "lift_vase",
+   "container": "fruit_bowl",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/apple_2.glb",
+   "sha256": "a303004a73ccae2471c94362850dc693720061ca4991670621f99edc4c507790",
+   "mass_kg": 0.18,
+   "home": [
+    -3.345,
+    0.987,
+    0.4933
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.068,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.034,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.034,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.034,
+      0.0
+     ],
+     "radius": 0.038,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.034,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "orange_1",
+   "label": "Orange",
+   "area": "island",
+   "family": "lift_vase",
+   "container": "fruit_bowl",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/orange_1.glb",
+   "sha256": "b65a99aa09c4bcb9172e03ac21eb0486cb2c27d8f494bdcc3e156e4a7dd2400e",
+   "mass_kg": 0.2,
+   "home": [
+    -3.345,
+    0.987,
+    0.4067
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.07,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.035,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.035,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.035,
+      0.0
+     ],
+     "radius": 0.037,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.035,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "orange_2",
+   "label": "Orange",
+   "area": "island",
+   "family": "lift_vase",
+   "container": "fruit_bowl",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/orange_2.glb",
+   "sha256": "2fed442692b56738958d3432f7c5629b5a9734a889da47bec9142995eb8d773c",
+   "mass_kg": 0.2,
+   "home": [
+    -3.32,
+    1.06,
+    0.45
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.07,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.035,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.035,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.035,
+      0.0
+     ],
+     "radius": 0.037,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.035,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "apple_3",
+   "label": "Apple",
+   "area": "island",
+   "family": "lift_vase",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/apple_3.glb",
+   "sha256": "beda4cce328108ca220ff0ad5b18c2bb46b522eaae58f36782eb804e6a467f12",
+   "mass_kg": 0.18,
+   "home": [
+    -3.24,
+    0.975,
+    0.7
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.068,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.034,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.034,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.034,
+      0.0
+     ],
+     "radius": 0.038,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.034,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "saucepan",
+   "label": "Steel saucepan",
+   "area": "hob",
+   "family": "lift_pan",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/saucepan.glb",
+   "sha256": "7e5efcf91cdbd39a7f12b521156566e2272b0e3c65f26784de226768dfcc05b5",
+   "mass_kg": 1.0,
+   "home": [
+    -5.68,
+    0.976,
+    0.91
+   ],
+   "yaw_deg": 90.0,
+   "half_extents": [
+    0.275,
+    0.106,
+    0.086
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.002,
+      -0.0
+     ],
+     "half_extents": [
+      0.085,
+      0.002,
+      0.085
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.083,
+      0.0525,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0485,
+      0.05976
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      -0.083,
+      0.0525,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0485,
+      0.05976
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0525,
+      -0.083
+     ],
+     "half_extents": [
+      0.05976,
+      0.0485,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0525,
+      0.083
+     ],
+     "half_extents": [
+      0.05976,
+      0.0485,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.18,
+      0.098,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.008,
+      0.011
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.13,
+      0.098,
+      0.0
+     ],
+     "b": [
+      0.26,
+      0.106,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ],
+     "upright": true
+    },
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.07,
+      0.09,
+      0.07
+     ]
+    },
+    {
+     "id": "rim",
+     "type": "support",
+     "center": [
+      0.0,
+      0.101,
+      0.0
+     ],
+     "half_extents": [
+      0.07,
+      0.012,
+      0.07
+     ]
+    }
+   ],
+   "grasp": [
+    0.2,
+    0.102,
+    0
+   ],
+   "affords": [
+    {
+     "action": "cover",
+     "with": "saucepan_lid",
+     "zone": "rim"
+    }
+   ]
+  },
+  {
+   "id": "saucepan_lid",
+   "label": "Glass saucepan lid",
+   "area": "hob",
+   "family": "lift_small",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/saucepan_lid.glb",
+   "sha256": "3c09da4642cb7b4e0b450a10b884d22d38303c136300abde937d9f7e70b87c34",
+   "mass_kg": 0.35,
+   "home": [
+    -5.68,
+    1.077,
+    0.91
+   ],
+   "yaw_deg": 90.0,
+   "half_extents": [
+    0.091,
+    0.058,
+    0.091
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.015,
+      -0.0
+     ],
+     "half_extents": [
+      0.091,
+      0.015,
+      0.091
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.0,
+      0.044,
+      -0.0
+     ],
+     "half_extents": [
+      0.016,
+      0.014,
+      0.016
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "knob",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.046,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.056,
+      0.0
+     ],
+     "radius": 0.017,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.051,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "frying_pan",
+   "label": "Nonstick frying pan",
+   "area": "hob",
+   "family": "lift_pan",
+   "container": null,
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/frying_pan.glb",
+   "sha256": "a0a26ad551eef9523fdf65907b9e38acf563b26eece2a0c6cea070540d19da8b",
+   "mass_kg": 0.9,
+   "home": [
+    -5.38,
+    0.976,
+    1.21
+   ],
+   "yaw_deg": -20.0,
+   "half_extents": [
+    0.345,
+    0.067,
+    0.124
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.002,
+      -0.0
+     ],
+     "half_extents": [
+      0.11,
+      0.002,
+      0.11
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.121,
+      0.0245,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0205,
+      0.08712
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      -0.121,
+      0.0245,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0205,
+      0.08712
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0245,
+      -0.121
+     ],
+     "half_extents": [
+      0.08712,
+      0.0205,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0245,
+      0.121
+     ],
+     "half_extents": [
+      0.08712,
+      0.0205,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.235,
+      0.058,
+      0.0
+     ],
+     "half_extents": [
+      0.11,
+      0.009,
+      0.012
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.18,
+      0.052,
+      0.0
+     ],
+     "b": [
+      0.32,
+      0.072,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.09,
+      0.04,
+      0.09
+     ]
+    }
+   ],
+   "grasp": [
+    0.25,
+    0.064,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "lettuce",
+   "label": "Head of butter lettuce",
+   "area": "fridge",
+   "family": "lift_vase",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/lettuce.glb",
+   "sha256": "28ffdbe773fbeaea2f617a9d9235c5a78a56cb2afde93472dcb329b8e243c811",
+   "mass_kg": 0.5,
+   "home": [
+    -5.62,
+    0.76,
+    -1.58
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.068,
+    0.12,
+    0.068
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.06,
+      -0.0
+     ],
+     "half_extents": [
+      0.068,
+      0.06,
+      0.068
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.06,
+      0.0
+     ],
+     "radius": 0.07,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.06,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "bell_pepper_red",
+   "label": "Bell pepper",
+   "area": "fridge",
+   "family": "lift_vase",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/bell_pepper_red.glb",
+   "sha256": "2f7a0cbe9ca226bb5cd35ab99e14105cbb8d33b3e238e39ad0b6ef5ae416e7b0",
+   "mass_kg": 0.17,
+   "home": [
+    -5.4,
+    0.76,
+    -1.3
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.041,
+    0.09,
+    0.041
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.045,
+      -0.0
+     ],
+     "half_extents": [
+      0.041,
+      0.045,
+      0.041
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.045,
+      0.0
+     ],
+     "radius": 0.042,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.045,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "bell_pepper_yellow",
+   "label": "Bell pepper",
+   "area": "fridge",
+   "family": "lift_vase",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/bell_pepper_yellow.glb",
+   "sha256": "78cf5e480639fd40447f0418b2e9a552d610c84e6077be4b979e23edee38f13c",
+   "mass_kg": 0.17,
+   "home": [
+    -5.55,
+    0.76,
+    -1.25
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.041,
+    0.09,
+    0.041
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.045,
+      -0.0
+     ],
+     "half_extents": [
+      0.041,
+      0.045,
+      0.041
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "point",
+     "center": [
+      0.0,
+      0.045,
+      0.0
+     ],
+     "radius": 0.042,
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.045,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "milk_carton",
+   "label": "Milk carton",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/milk_carton.glb",
+   "sha256": "a46e4c83faef7e109b81b08a0d5a349792160e46935b288458028d7e98f3853f",
+   "mass_kg": 1.05,
+   "home": [
+    -5.72,
+    1.107,
+    -1.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.233,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.1165,
+      0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.1165,
+      0.035
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.0585,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.1404,
+      0.0
+     ],
+     "radius": 0.04,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "spout",
+     "type": "working_point",
+     "center": [
+      0.02,
+      0.225,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0,
+    0.0975,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "orange_juice",
+   "label": "Orange juice bottle",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/orange_juice.glb",
+   "sha256": "d3f4d37e625990132c144c6a320ca37fc061121b7cfec63674e31eceb76eacba",
+   "mass_kg": 1.0,
+   "home": [
+    -5.72,
+    1.107,
+    -1.5
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.042,
+    0.257,
+    0.042
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.1285,
+      -0.0
+     ],
+     "half_extents": [
+      0.042,
+      0.1285,
+      0.042
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.06,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.144,
+      0.0
+     ],
+     "radius": 0.042,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "cap",
+     "type": "point",
+     "center": [
+      0.0,
+      0.25,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.1,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "egg_carton",
+   "label": "Carton of twelve eggs",
+   "area": "fridge",
+   "family": "lift_flat",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/egg_carton.glb",
+   "sha256": "2f99973ca918254a054305c4cc41e37da013c9688bfcaa5f3b93f43930c1a97e",
+   "mass_kg": 0.75,
+   "home": [
+    -5.47,
+    1.107,
+    -1.26
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.152,
+    0.077,
+    0.0585
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0385,
+      0.0
+     ],
+     "half_extents": [
+      0.152,
+      0.0385,
+      0.0585
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.0385,
+      0.0
+     ],
+     "half_extents": [
+      0.15,
+      0.0385,
+      0.0525
+     ],
+     "grip": "palm_top"
+    },
+    {
+     "id": "near_end",
+     "type": "box",
+     "center": [
+      0.15,
+      0.0385,
+      0.0
+     ],
+     "half_extents": [
+      0.012,
+      0.035,
+      0.05
+     ],
+     "grip": "power"
+    },
+    {
+     "id": "lid_latch",
+     "type": "point",
+     "center": [
+      0.0,
+      0.045,
+      0.0565
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.15,
+    0.0385,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "yogurt_strawberry",
+   "label": "Strawberry yogurt cup",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/yogurt_strawberry.glb",
+   "sha256": "2c64b80a8bb769d3dfdea80a05bd10baa4a25ca2fe6dfdb91c9904d0c2d7b9c3",
+   "mass_kg": 0.13,
+   "home": [
+    -5.42,
+    1.457,
+    -1.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.0825,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.04125,
+      -0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.04125,
+      0.035
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.02475,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0594,
+      0.0
+     ],
+     "radius": 0.034,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "foil_tab",
+     "type": "point",
+     "center": [
+      0.036,
+      0.083,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0413,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "yogurt_blueberry",
+   "label": "Blueberry yogurt cup",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/yogurt_blueberry.glb",
+   "sha256": "d662d8b8a780693550828ac66970332af51d3fe0e9a834518f8a23d48b407684",
+   "mass_kg": 0.13,
+   "home": [
+    -5.42,
+    1.457,
+    -1.545
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.0825,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.04125,
+      -0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.04125,
+      0.035
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.02475,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0594,
+      0.0
+     ],
+     "radius": 0.034,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "foil_tab",
+     "type": "point",
+     "center": [
+      0.036,
+      0.083,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0413,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "yogurt_peach",
+   "label": "Peach yogurt cup",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/yogurt_peach.glb",
+   "sha256": "3453ac4c4e4aa382b38dde5d4810a4cd979ba8682a27bd3b63f7a0d9c221f930",
+   "mass_kg": 0.13,
+   "home": [
+    -5.495,
+    1.457,
+    -1.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.0825,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.04125,
+      -0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.04125,
+      0.035
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.02475,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0594,
+      0.0
+     ],
+     "radius": 0.034,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "foil_tab",
+     "type": "point",
+     "center": [
+      0.036,
+      0.083,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0413,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "yogurt_vanilla",
+   "label": "Vanilla yogurt cup",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/yogurt_vanilla.glb",
+   "sha256": "5feb1bb2c5b8fbad9a6d6ba15633be4e49d8c41234ff7426487806f9ddbe4304",
+   "mass_kg": 0.13,
+   "home": [
+    -5.495,
+    1.457,
+    -1.545
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.0825,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.04125,
+      -0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.04125,
+      0.035
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.02475,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0594,
+      0.0
+     ],
+     "radius": 0.034,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "foil_tab",
+     "type": "point",
+     "center": [
+      0.036,
+      0.083,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0413,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "butter_dish",
+   "label": "Covered butter dish",
+   "area": "fridge",
+   "family": "lift_flat",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/butter_dish.glb",
+   "sha256": "221648b63409f562ec028db50367a79bd341a5da528249001f60bf5c65e8f4bf",
+   "mass_kg": 0.45,
+   "home": [
+    -5.62,
+    1.457,
+    -1.27
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.095,
+    0.081,
+    0.055
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0405,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.0405,
+      0.055
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.033,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.033,
+      0.055
+     ],
+     "grip": "palm_top"
+    },
+    {
+     "id": "cover_knob",
+     "type": "point",
+     "center": [
+      0.0,
+      0.076,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.095,
+      0.007,
+      -0.0385
+     ],
+     "b": [
+      0.095,
+      0.007,
+      0.0385
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.095,
+      0.007,
+      -0.0385
+     ],
+     "b": [
+      -0.095,
+      0.007,
+      0.0385
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.0665,
+      0.007,
+      0.055
+     ],
+     "b": [
+      0.0665,
+      0.007,
+      0.055
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.0665,
+      0.007,
+      -0.055
+     ],
+     "b": [
+      0.0665,
+      0.007,
+      -0.055
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.095,
+    0.007,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cheese_wedge",
+   "label": "Wedge of cheese",
+   "area": "fridge",
+   "family": "lift_small",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cheese_wedge.glb",
+   "sha256": "c8c1ae08b3dbd981ca875e259be990e5bee022a93d84c7b607f447aa007c5eda",
+   "mass_kg": 0.25,
+   "home": [
+    -5.75,
+    1.457,
+    -1.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.06,
+    0.055,
+    0.034
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0275,
+      0.0
+     ],
+     "half_extents": [
+      0.06,
+      0.0275,
+      0.034
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.0275,
+      0.0
+     ],
+     "half_extents": [
+      0.06,
+      0.0275,
+      0.034
+     ],
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0275,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "leftovers_container",
+   "label": "Glass container of leftover curry",
+   "area": "fridge",
+   "family": "lift_flat",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/leftovers_container.glb",
+   "sha256": "ebcabbfd9625ca34d099133455c28d2a0565b6b8f28e340cf5e4e58a0d57a6fa",
+   "mass_kg": 0.7,
+   "home": [
+    -5.6,
+    1.807,
+    -1.58
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.095,
+    0.072,
+    0.07
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.036,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.036,
+      0.07
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.036,
+      0.0
+     ],
+     "half_extents": [
+      0.09,
+      0.036,
+      0.065
+     ],
+     "grip": "palm_top"
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.09,
+      0.036,
+      -0.0455
+     ],
+     "b": [
+      0.09,
+      0.036,
+      0.0455
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.09,
+      0.036,
+      -0.0455
+     ],
+     "b": [
+      -0.09,
+      0.036,
+      0.0455
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.063,
+      0.036,
+      0.065
+     ],
+     "b": [
+      0.063,
+      0.036,
+      0.065
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.063,
+      0.036,
+      -0.065
+     ],
+     "b": [
+      0.063,
+      0.036,
+      -0.065
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "lid_clip",
+     "type": "point",
+     "center": [
+      0.094,
+      0.06,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.09,
+    0.036,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "jam_jar",
+   "label": "Jar of raspberry jam",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/jam_jar.glb",
+   "sha256": "4afe8d5b22d67093abb63fd579583d056c3bbc9c28ef5c326e870bf83556c091",
+   "mass_kg": 0.45,
+   "home": [
+    -5.45,
+    1.807,
+    -1.28
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.035,
+    0.103,
+    0.035
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0515,
+      -0.0
+     ],
+     "half_extents": [
+      0.035,
+      0.0515,
+      0.035
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.0255,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0612,
+      0.0
+     ],
+     "radius": 0.035,
+     "grip": "power"
+    },
+    {
+     "id": "lid",
+     "type": "point",
+     "center": [
+      0.0,
+      0.097,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0425,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "soda_can_1",
+   "label": "Can of sparkling soda",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/soda_can_1.glb",
+   "sha256": "549a1fb72c2462006b8cc5d1495f8de8d7fed5cb22fcd377e802a4851a8f7da4",
+   "mass_kg": 0.37,
+   "home": [
+    -5.55,
+    2.127,
+    -1.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.033,
+    0.1222,
+    0.033
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0611,
+      -0.0
+     ],
+     "half_extents": [
+      0.033,
+      0.0611,
+      0.033
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03666,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.08798,
+      0.0
+     ],
+     "radius": 0.033,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "tab",
+     "type": "point",
+     "center": [
+      0.008,
+      0.121,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0611,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "soda_can_2",
+   "label": "Can of sparkling soda",
+   "area": "fridge",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/soda_can_2.glb",
+   "sha256": "e9b4fc08ab9b335745b820bc5e69e100e0a58b2e595069d411f24d20df983701",
+   "mass_kg": 0.37,
+   "home": [
+    -5.55,
+    2.127,
+    -1.54
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.033,
+    0.1222,
+    0.033
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0611,
+      -0.0
+     ],
+     "half_extents": [
+      0.033,
+      0.0611,
+      0.033
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03666,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.08798,
+      0.0
+     ],
+     "radius": 0.033,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "tab",
+     "type": "point",
+     "center": [
+      0.008,
+      0.121,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0611,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "ice_cream_tub",
+   "label": "Tub of chocolate gelato",
+   "area": "freezer",
+   "family": "lift_bottle",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/ice_cream_tub.glb",
+   "sha256": "03d8dd496e9f03f896ed5ea8e4f63922f09690b5f4b80d85d68587227fbd3153",
+   "mass_kg": 0.55,
+   "home": [
+    -5.62,
+    0.347,
+    -1.6
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.0712,
+    0.09,
+    0.0712
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.045,
+      -0.0
+     ],
+     "half_extents": [
+      0.0712,
+      0.045,
+      0.0712
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.027,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.0648,
+      0.0
+     ],
+     "radius": 0.068,
+     "grip": "power"
+    },
+    {
+     "id": "lid",
+     "type": "point",
+     "center": [
+      0.0,
+      0.088,
+      0.0
+     ],
+     "radius": 0.03,
+     "grip": "palm_top"
+    }
+   ],
+   "grasp": [
+    0,
+    0.045,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "frozen_peas",
+   "label": "Box of frozen peas",
+   "area": "freezer",
+   "family": "lift_flat",
+   "container": "kitchen_fridge",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/frozen_peas.glb",
+   "sha256": "da1761116bd9b28e69bf1fc16e66b7a6898b7fc69aef6fd29e98f62f52025c52",
+   "mass_kg": 0.45,
+   "home": [
+    -5.52,
+    0.347,
+    -1.28
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1,
+    0.04,
+    0.065
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.02,
+      0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.02,
+      0.065
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.02,
+      0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.02,
+      0.065
+     ],
+     "grip": "palm_top"
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.1,
+      0.02,
+      -0.0455
+     ],
+     "b": [
+      0.1,
+      0.02,
+      0.0455
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.1,
+      0.02,
+      -0.0455
+     ],
+     "b": [
+      -0.1,
+      0.02,
+      0.0455
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.07,
+      0.02,
+      0.065
+     ],
+     "b": [
+      0.07,
+      0.02,
+      0.065
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.07,
+      0.02,
+      -0.065
+     ],
+     "b": [
+      0.07,
+      0.02,
+      -0.065
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.1,
+    0.02,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cutlery_tray",
+   "label": "Bamboo cutlery tray",
+   "area": "drawer",
+   "family": "lift_flat",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cutlery_tray.glb",
+   "sha256": "6cd472804bdec5cbb1d1d41466e4cb5f856884007aa50c3c4b8df4195e41966c",
+   "mass_kg": 0.35,
+   "home": [
+    -5.525,
+    0.7985,
+    0.487
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.15,
+    0.045,
+    0.13
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0225,
+      -0.127
+     ],
+     "half_extents": [
+      0.15,
+      0.0225,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0225,
+      0.127
+     ],
+     "half_extents": [
+      0.15,
+      0.0225,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.147,
+      0.0225,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0225,
+      0.13
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      -0.147,
+      0.0225,
+      0.0
+     ],
+     "half_extents": [
+      0.003,
+      0.0225,
+      0.13
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0225,
+      0.043
+     ],
+     "half_extents": [
+      0.144,
+      0.0225,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0225,
+      -0.053
+     ],
+     "half_extents": [
+      0.144,
+      0.0225,
+      0.003
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.0,
+      0.0025,
+      0.0
+     ],
+     "half_extents": [
+      0.15,
+      0.0025,
+      0.13
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "knife_slot",
+     "type": "support",
+     "center": [
+      0.0,
+      0.005,
+      0.085
+     ],
+     "half_extents": [
+      0.13,
+      0.03,
+      0.035
+     ]
+    },
+    {
+     "id": "fork_slot",
+     "type": "support",
+     "center": [
+      0.0,
+      0.005,
+      -0.005
+     ],
+     "half_extents": [
+      0.13,
+      0.03,
+      0.041
+     ]
+    },
+    {
+     "id": "spoon_slot",
+     "type": "support",
+     "center": [
+      0.0,
+      0.005,
+      -0.09
+     ],
+     "half_extents": [
+      0.13,
+      0.03,
+      0.03
+     ]
+    },
+    {
+     "id": "edge_px",
+     "type": "segment",
+     "a": [
+      0.15,
+      0.045,
+      -0.091
+     ],
+     "b": [
+      0.15,
+      0.045,
+      0.091
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nx",
+     "type": "segment",
+     "a": [
+      -0.15,
+      0.045,
+      -0.091
+     ],
+     "b": [
+      -0.15,
+      0.045,
+      0.091
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_pz",
+     "type": "segment",
+     "a": [
+      -0.105,
+      0.045,
+      0.13
+     ],
+     "b": [
+      0.105,
+      0.045,
+      0.13
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    },
+    {
+     "id": "edge_nz",
+     "type": "segment",
+     "a": [
+      -0.105,
+      0.045,
+      -0.13
+     ],
+     "b": [
+      0.105,
+      0.045,
+      -0.13
+     ],
+     "radius": 0.015,
+     "grip": "pinch"
+    }
+   ],
+   "grasp": [
+    0.15,
+    0.045,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "table_knife_1",
+   "label": "Table knife",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/table_knife_1.glb",
+   "sha256": "ea21b2657f0edcdc265635ee221c4a781376e1b2338fe38ce484580ca784d642",
+   "mass_kg": 0.07,
+   "home": [
+    -5.52,
+    0.8,
+    0.55
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.01
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0025,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.105,
+      0.004,
+      0.01
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.015,
+      0.004,
+      0.0
+     ],
+     "b": [
+      0.1,
+      0.004,
+      0.0
+     ],
+     "radius": 0.009,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "tip",
+     "type": "working_point",
+     "center": [
+      -0.105,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.004,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "fork_1",
+   "label": "Dinner fork",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/fork_1.glb",
+   "sha256": "724d4af6add120fd0e54d782e911bebbfe18c19077909aa63b5a5bfe162c4690",
+   "mass_kg": 0.045,
+   "home": [
+    -5.525,
+    0.8,
+    0.455
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.095,
+    0.008,
+    0.013
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.013
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.003,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.003,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "tines",
+     "type": "working_point",
+     "center": [
+      -0.094,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.003,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "table_knife_2",
+   "label": "Table knife",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/table_knife_2.glb",
+   "sha256": "ea8ce1aea7f0810054a2be88b30ee70f1a18fa34919e702308e539f32e1a1866",
+   "mass_kg": 0.07,
+   "home": [
+    -5.52,
+    0.8,
+    0.572
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.01
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0025,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.105,
+      0.004,
+      0.01
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.015,
+      0.004,
+      0.0
+     ],
+     "b": [
+      0.1,
+      0.004,
+      0.0
+     ],
+     "radius": 0.009,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "tip",
+     "type": "working_point",
+     "center": [
+      -0.105,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.004,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "fork_2",
+   "label": "Dinner fork",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/fork_2.glb",
+   "sha256": "43a5b3b4ff5ce30d449a12ff452dd29dd0ddc6ac30cfcbe7fb0cfd1a3a0ef74d",
+   "mass_kg": 0.045,
+   "home": [
+    -5.525,
+    0.8,
+    0.482
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.095,
+    0.008,
+    0.013
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.013
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.003,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.003,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "tines",
+     "type": "working_point",
+     "center": [
+      -0.094,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.003,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "table_knife_3",
+   "label": "Table knife",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/table_knife_3.glb",
+   "sha256": "fac134e3be8f209f6c31f9d578a7954af32f8a573cfddcffbbe7e6a11c29f2a7",
+   "mass_kg": 0.07,
+   "home": [
+    -5.52,
+    0.8,
+    0.594
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.01
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0025,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.105,
+      0.004,
+      0.01
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.015,
+      0.004,
+      0.0
+     ],
+     "b": [
+      0.1,
+      0.004,
+      0.0
+     ],
+     "radius": 0.009,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "tip",
+     "type": "working_point",
+     "center": [
+      -0.105,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.004,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "fork_3",
+   "label": "Dinner fork",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/fork_3.glb",
+   "sha256": "3d70b3ca93a31ebdd15f10bd1170e7cb72710fffeb9039db4079ef1e8873ee06",
+   "mass_kg": 0.045,
+   "home": [
+    -5.525,
+    0.8,
+    0.509
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.095,
+    0.008,
+    0.013
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.013
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.003,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.003,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "tines",
+     "type": "working_point",
+     "center": [
+      -0.094,
+      0.003,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.003,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "spoon_1",
+   "label": "Dessert spoon",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/spoon_1.glb",
+   "sha256": "5dd2bd2638b7724768433a230ecb588f1a828d481f1c8d660475c31da9166960",
+   "mass_kg": 0.05,
+   "home": [
+    -5.515,
+    0.8,
+    0.397
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.021
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0125,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.021
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.006,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.006,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "bowl",
+     "type": "working_point",
+     "center": [
+      -0.052,
+      0.004,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.006,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "spoon_2",
+   "label": "Dessert spoon",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/spoon_2.glb",
+   "sha256": "f1be68fc9a8e3560407ce63d1534394b9b65e808d84c2e1fa073d7d177714769",
+   "mass_kg": 0.05,
+   "home": [
+    -5.515,
+    0.808,
+    0.397
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.021
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0125,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.021
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.006,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.006,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "bowl",
+     "type": "working_point",
+     "center": [
+      -0.052,
+      0.004,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.006,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "spoon_3",
+   "label": "Dessert spoon",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "kitchen_drawer_0_2",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/spoon_3.glb",
+   "sha256": "15b58c77c4bc70cc3afb3c8f17d3a4c62b2e5911d7a38ddfb3f119440b0b28e6",
+   "mass_kg": 0.05,
+   "home": [
+    -5.515,
+    0.816,
+    0.397
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1075,
+    0.008,
+    0.021
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.0125,
+      0.004,
+      0.0
+     ],
+     "half_extents": [
+      0.095,
+      0.004,
+      0.021
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.01,
+      0.006,
+      0.0
+     ],
+     "b": [
+      0.09,
+      0.006,
+      0.0
+     ],
+     "radius": 0.008,
+     "grip": "pinch"
+    },
+    {
+     "id": "bowl",
+     "type": "working_point",
+     "center": [
+      -0.052,
+      0.004,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.06,
+    0.006,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "wooden_spoon",
+   "label": "Beech wooden spoon",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "island_drawer_0_1",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/wooden_spoon.glb",
+   "sha256": "9726b2e094f73d7fa492b55e620e7ae44657cc30b56b33a584233c6855e8999a",
+   "mass_kg": 0.04,
+   "home": [
+    -3.6,
+    0.521,
+    0.59
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.175,
+    0.018,
+    0.028
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.025,
+      0.009,
+      0.0
+     ],
+     "half_extents": [
+      0.15,
+      0.009,
+      0.028
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.008,
+      0.0
+     ],
+     "b": [
+      0.15,
+      0.008,
+      0.0
+     ],
+     "radius": 0.009,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "grasp": [
+    0.08,
+    0.008,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "spatula",
+   "label": "Slotted nylon spatula",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "island_drawer_0_1",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/spatula.glb",
+   "sha256": "e507784a7427238e91f06d668d6755348b27add57fdbeec3233ac739fa1a06c3",
+   "mass_kg": 0.06,
+   "home": [
+    -3.6,
+    0.521,
+    0.71
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.18,
+    0.016,
+    0.038
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.015,
+      0.008,
+      0.0
+     ],
+     "half_extents": [
+      0.165,
+      0.008,
+      0.038
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.008,
+      0.0
+     ],
+     "b": [
+      0.14,
+      0.008,
+      0.0
+     ],
+     "radius": 0.011,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "blade",
+     "type": "working_point",
+     "center": [
+      -0.125,
+      0.002,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.08,
+    0.008,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "ladle",
+   "label": "Steel ladle",
+   "area": "drawer",
+   "family": "lift_small",
+   "container": "island_drawer_0_1",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/ladle.glb",
+   "sha256": "40a88ebe912b7b7e97db466c71e16e25a502b10e8baa71dffe69ba3ced62d2e8",
+   "mass_kg": 0.12,
+   "home": [
+    -3.6,
+    0.521,
+    0.84
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.19,
+    0.031,
+    0.042
+   ],
+   "colliders": [
+    {
+     "position": [
+      -0.11,
+      0.015,
+      -0.0
+     ],
+     "half_extents": [
+      0.042,
+      0.015,
+      0.042
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.015,
+      0.024,
+      0.0
+     ],
+     "half_extents": [
+      0.085,
+      0.007,
+      0.006
+     ],
+     "cylinder": false
+    },
+    {
+     "position": [
+      0.15,
+      0.0075,
+      0.0
+     ],
+     "half_extents": [
+      0.04,
+      0.0075,
+      0.006
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.027,
+      0.0
+     ],
+     "b": [
+      0.13,
+      0.012,
+      0.0
+     ],
+     "radius": 0.01,
+     "grip": "power",
+     "palm": [
+      0,
+      -1,
+      0
+     ]
+    },
+    {
+     "id": "bowl",
+     "type": "working_point",
+     "center": [
+      -0.11,
+      0.015,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.08,
+    0.019,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "dinner_plate_1",
+   "label": "Dinner plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/dinner_plate_1.glb",
+   "sha256": "eba755a7b7047f15ac94d135cea5f87ded3a358f113f03140bcee2c225757359",
+   "mass_kg": 0.55,
+   "home": [
+    -5.71,
+    1.78,
+    0.25
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.135,
+    0.015,
+    0.135
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0075,
+      -0.0
+     ],
+     "half_extents": [
+      0.135,
+      0.0075,
+      0.135
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.129,
+      0.02,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.015,
+      0.0
+     ],
+     "half_extents": [
+      0.08775,
+      0.03,
+      0.08775
+     ]
+    }
+   ],
+   "grasp": [
+    0.129,
+    0.02,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "dinner_plate_2",
+   "label": "Dinner plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "dinner_plate_1",
+   "geometry": "interaction-authoring/household/dinner_plate_2.glb",
+   "sha256": "4a34dcb403702c574952c4d36e69b0a8d5a5df6b99585aa8cf80cef9c36baf42",
+   "mass_kg": 0.55,
+   "home": [
+    -5.71,
+    1.795,
+    0.25
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.135,
+    0.015,
+    0.135
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0075,
+      -0.0
+     ],
+     "half_extents": [
+      0.135,
+      0.0075,
+      0.135
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.129,
+      0.02,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.015,
+      0.0
+     ],
+     "half_extents": [
+      0.08775,
+      0.03,
+      0.08775
+     ]
+    }
+   ],
+   "grasp": [
+    0.129,
+    0.02,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "dinner_plate_3",
+   "label": "Dinner plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "dinner_plate_2",
+   "geometry": "interaction-authoring/household/dinner_plate_3.glb",
+   "sha256": "17c123b451a539e79587045fcf5f54fe7d4809bcabebbe0212af92280f849fb0",
+   "mass_kg": 0.55,
+   "home": [
+    -5.71,
+    1.81,
+    0.25
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.135,
+    0.015,
+    0.135
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0075,
+      -0.0
+     ],
+     "half_extents": [
+      0.135,
+      0.0075,
+      0.135
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.129,
+      0.02,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.015,
+      0.0
+     ],
+     "half_extents": [
+      0.08775,
+      0.03,
+      0.08775
+     ]
+    }
+   ],
+   "grasp": [
+    0.129,
+    0.02,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "dinner_plate_4",
+   "label": "Dinner plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "dinner_plate_3",
+   "geometry": "interaction-authoring/household/dinner_plate_4.glb",
+   "sha256": "bb5b60bb7915ad8e2e87032eb3f4303c697344a2c167b57dca9cbbb41d5d3a5c",
+   "mass_kg": 0.55,
+   "home": [
+    -5.71,
+    1.825,
+    0.25
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.135,
+    0.015,
+    0.135
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0075,
+      -0.0
+     ],
+     "half_extents": [
+      0.135,
+      0.0075,
+      0.135
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.129,
+      0.02,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.015,
+      0.0
+     ],
+     "half_extents": [
+      0.08775,
+      0.03,
+      0.08775
+     ]
+    }
+   ],
+   "grasp": [
+    0.129,
+    0.02,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cereal_bowl_1",
+   "label": "Cereal bowl",
+   "area": "cabinet",
+   "family": "lift_vase",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cereal_bowl_1.glb",
+   "sha256": "e6272c1034f86b5067ed0dfe3be505ab6b17486f935980e32843835bd55ade05",
+   "mass_kg": 0.3,
+   "home": [
+    -5.71,
+    1.78,
+    0.48
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.076,
+    0.02,
+    0.076
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.01,
+      -0.0
+     ],
+     "half_extents": [
+      0.076,
+      0.01,
+      0.076
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.074,
+      0.05,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.02,
+      0.0
+     ],
+     "half_extents": [
+      0.04,
+      0.04,
+      0.04
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cereal_bowl_2",
+   "label": "Cereal bowl",
+   "area": "cabinet",
+   "family": "lift_vase",
+   "container": "upper_cabinets",
+   "stacked_on": "cereal_bowl_1",
+   "geometry": "interaction-authoring/household/cereal_bowl_2.glb",
+   "sha256": "c7a28ae317524c40eefae26cf5126dad4c6e6665d17951fc8bf825f046a6ff44",
+   "mass_kg": 0.3,
+   "home": [
+    -5.71,
+    1.8,
+    0.48
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.076,
+    0.02,
+    0.076
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.01,
+      -0.0
+     ],
+     "half_extents": [
+      0.076,
+      0.01,
+      0.076
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.074,
+      0.05,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.02,
+      0.0
+     ],
+     "half_extents": [
+      0.04,
+      0.04,
+      0.04
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cereal_bowl_3",
+   "label": "Cereal bowl",
+   "area": "cabinet",
+   "family": "lift_vase",
+   "container": "upper_cabinets",
+   "stacked_on": "cereal_bowl_2",
+   "geometry": "interaction-authoring/household/cereal_bowl_3.glb",
+   "sha256": "f7364f9b54326a82ad321d191b89167709394ac5a915560ca8be1fc902904023",
+   "mass_kg": 0.3,
+   "home": [
+    -5.71,
+    1.82,
+    0.48
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.076,
+    0.02,
+    0.076
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.01,
+      -0.0
+     ],
+     "half_extents": [
+      0.076,
+      0.01,
+      0.076
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.074,
+      0.05,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "basin",
+     "type": "support",
+     "center": [
+      0.0,
+      0.02,
+      0.0
+     ],
+     "half_extents": [
+      0.04,
+      0.04,
+      0.04
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "side_plate_1",
+   "label": "Side plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/side_plate_1.glb",
+   "sha256": "5bf3e60fc080fad4f59d38f037d9c2d1f7a57e827797a418354ef6fc9c58cc5f",
+   "mass_kg": 0.3,
+   "home": [
+    -5.7,
+    1.78,
+    -0.3
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1,
+    0.013,
+    0.1
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0065,
+      -0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.0065,
+      0.1
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.094,
+      0.01481,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.013,
+      0.0
+     ],
+     "half_extents": [
+      0.065,
+      0.03,
+      0.065
+     ]
+    }
+   ],
+   "grasp": [
+    0.094,
+    0.014814814814814814,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "side_plate_2",
+   "label": "Side plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "side_plate_1",
+   "geometry": "interaction-authoring/household/side_plate_2.glb",
+   "sha256": "1fe9299e8b3fea14e8bb8c8c5ff1ed53c03c9d8b70372512be8ca348837ce5fa",
+   "mass_kg": 0.3,
+   "home": [
+    -5.7,
+    1.793,
+    -0.3
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1,
+    0.013,
+    0.1
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0065,
+      -0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.0065,
+      0.1
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.094,
+      0.01481,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.013,
+      0.0
+     ],
+     "half_extents": [
+      0.065,
+      0.03,
+      0.065
+     ]
+    }
+   ],
+   "grasp": [
+    0.094,
+    0.014814814814814814,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "side_plate_3",
+   "label": "Side plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "side_plate_2",
+   "geometry": "interaction-authoring/household/side_plate_3.glb",
+   "sha256": "9c154ff0f9e4285950c3aa5aea5376cdbf9fb99813a62244d948da640dfb8448",
+   "mass_kg": 0.3,
+   "home": [
+    -5.7,
+    1.806,
+    -0.3
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1,
+    0.013,
+    0.1
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0065,
+      -0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.0065,
+      0.1
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.094,
+      0.01481,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.013,
+      0.0
+     ],
+     "half_extents": [
+      0.065,
+      0.03,
+      0.065
+     ]
+    }
+   ],
+   "grasp": [
+    0.094,
+    0.014814814814814814,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "side_plate_4",
+   "label": "Side plate",
+   "area": "cabinet",
+   "family": "lift_flat",
+   "container": "upper_cabinets",
+   "stacked_on": "side_plate_3",
+   "geometry": "interaction-authoring/household/side_plate_4.glb",
+   "sha256": "2435ce432dd0e04ea73de9ac6b38b9764e50215c781274e67009368eb09cc98a",
+   "mass_kg": 0.3,
+   "home": [
+    -5.7,
+    1.819,
+    -0.3
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.1,
+    0.013,
+    0.1
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0065,
+      -0.0
+     ],
+     "half_extents": [
+      0.1,
+      0.0065,
+      0.1
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "rim",
+     "type": "point",
+     "center": [
+      0.094,
+      0.01481,
+      0.0
+     ],
+     "radius": 0.02,
+     "grip": "pinch"
+    },
+    {
+     "id": "surface",
+     "type": "support",
+     "center": [
+      0.0,
+      0.013,
+      0.0
+     ],
+     "half_extents": [
+      0.065,
+      0.03,
+      0.065
+     ]
+    }
+   ],
+   "grasp": [
+    0.094,
+    0.014814814814814814,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "glass_1",
+   "label": "Drinking glass",
+   "area": "cabinet",
+   "family": "lift_bottle",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/glass_1.glb",
+   "sha256": "fdb6d19af05d90e2e4fa2cbd7d9f0f314228215a691acc7372d4db119abd75f7",
+   "mass_kg": 0.22,
+   "home": [
+    -5.74,
+    2.13,
+    0.16
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.1,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.05,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.072,
+      0.0
+     ],
+     "radius": 0.035,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.036,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "glass_2",
+   "label": "Drinking glass",
+   "area": "cabinet",
+   "family": "lift_bottle",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/glass_2.glb",
+   "sha256": "a3ac4690d0cb39c24570d00d0e248f85cfc36902a82a35fff7d49bcccba848cb",
+   "mass_kg": 0.22,
+   "home": [
+    -5.74,
+    2.13,
+    0.26
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.1,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.05,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.072,
+      0.0
+     ],
+     "radius": 0.035,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.036,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "glass_3",
+   "label": "Drinking glass",
+   "area": "cabinet",
+   "family": "lift_bottle",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/glass_3.glb",
+   "sha256": "91b6cf61c11ff9f4c97fd192124df632c69c4e6f726bfee61d975190779f0d0e",
+   "mass_kg": 0.22,
+   "home": [
+    -5.74,
+    2.13,
+    0.36
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.036,
+    0.1,
+    0.036
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05,
+      -0.0
+     ],
+     "half_extents": [
+      0.036,
+      0.05,
+      0.036
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.072,
+      0.0
+     ],
+     "radius": 0.035,
+     "grip": "power",
+     "upright": true
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.036,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0,
+    0.05,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cabinet_mug_1",
+   "label": "Stoneware mug",
+   "area": "cabinet",
+   "family": "lift_mug",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cabinet_mug_1.glb",
+   "sha256": "e574492d43051e85caec0a50d83c8c8c4cb2c9b4fbb4f44a9646d96746fb97c8",
+   "mass_kg": 0.28,
+   "home": [
+    -5.78,
+    1.78,
+    -0.06
+   ],
+   "yaw_deg": 180.0,
+   "half_extents": [
+    0.08,
+    0.1015,
+    0.045
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05075,
+      -0.0
+     ],
+     "half_extents": [
+      0.045,
+      0.05075,
+      0.045
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.062,
+      0.057,
+      0.0
+     ],
+     "half_extents": [
+      0.018,
+      0.034,
+      0.006
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.074,
+      0.042,
+      0.0
+     ],
+     "b": [
+      0.074,
+      0.074,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "power",
+     "palm": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "radius": 0.045,
+     "grip": "power"
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.045,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.058,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cabinet_mug_2",
+   "label": "Stoneware mug",
+   "area": "cabinet",
+   "family": "lift_mug",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cabinet_mug_2.glb",
+   "sha256": "71db5722eb90dd68477f5cad5a1ebc70d56291a891ce5f63700f42f0cd7431e0",
+   "mass_kg": 0.28,
+   "home": [
+    -5.64,
+    1.78,
+    -0.06
+   ],
+   "yaw_deg": 180.0,
+   "half_extents": [
+    0.08,
+    0.1015,
+    0.045
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.05075,
+      -0.0
+     ],
+     "half_extents": [
+      0.045,
+      0.05075,
+      0.045
+     ],
+     "cylinder": true
+    },
+    {
+     "position": [
+      0.062,
+      0.057,
+      0.0
+     ],
+     "half_extents": [
+      0.018,
+      0.034,
+      0.006
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "handle",
+     "type": "segment",
+     "a": [
+      0.074,
+      0.042,
+      0.0
+     ],
+     "b": [
+      0.074,
+      0.074,
+      0.0
+     ],
+     "radius": 0.012,
+     "grip": "power",
+     "palm": [
+      -1,
+      0,
+      0
+     ]
+    },
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "radius": 0.045,
+     "grip": "power"
+    },
+    {
+     "id": "rim",
+     "type": "working_point",
+     "center": [
+      -0.045,
+      0.1,
+      0.0
+     ]
+    }
+   ],
+   "grasp": [
+    0.074,
+    0.058,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "cereal_box",
+   "label": "Box of oat flakes",
+   "area": "cabinet",
+   "family": "lift_bottle",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/cereal_box.glb",
+   "sha256": "511139faf4e60d4f99fbd77026bf84311cbc844d6b4c8ca4e84eaa93072f026e",
+   "mass_kg": 0.5,
+   "home": [
+    -5.75,
+    1.78,
+    -0.88
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.0325,
+    0.28,
+    0.095
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.14,
+      0.0
+     ],
+     "half_extents": [
+      0.0325,
+      0.14,
+      0.095
+     ],
+     "cylinder": false
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "box",
+     "center": [
+      0.0,
+      0.154,
+      0.0
+     ],
+     "half_extents": [
+      0.0325,
+      0.084,
+      0.095
+     ],
+     "grip": "power"
+    }
+   ],
+   "grasp": [
+    0,
+    0.15400000000000003,
+    0
+   ],
+   "affords": []
+  },
+  {
+   "id": "coffee_canister",
+   "label": "Coffee canister",
+   "area": "cabinet",
+   "family": "lift_bottle",
+   "container": "upper_cabinets",
+   "stacked_on": null,
+   "geometry": "interaction-authoring/household/coffee_canister.glb",
+   "sha256": "677a08b3beccccdc1f6a0f29a3ce81d8d289224ff8973bfe17494ec3637a3abe",
+   "mass_kg": 0.4,
+   "home": [
+    -5.7,
+    1.78,
+    -0.62
+   ],
+   "yaw_deg": 0.0,
+   "half_extents": [
+    0.0565,
+    0.143,
+    0.0565
+   ],
+   "colliders": [
+    {
+     "position": [
+      0.0,
+      0.0715,
+      -0.0
+     ],
+     "half_extents": [
+      0.0565,
+      0.0715,
+      0.0565
+     ],
+     "cylinder": true
+    }
+   ],
+   "zones": [
+    {
+     "id": "body",
+     "type": "segment",
+     "a": [
+      0.0,
+      0.0429,
+      0.0
+     ],
+     "b": [
+      0.0,
+      0.10296,
+      0.0
+     ],
+     "radius": 0.056,
+     "grip": "power"
+    },
+    {
+     "id": "lid",
+     "type": "point",
+     "center": [
+      0.0,
+      0.14,
+      0.0
+     ],
+     "radius": 0.03,
+     "grip": "palm_top"
+    }
+   ],
+   "grasp": [
+    0,
+    0.0715,
+    0
+   ],
+   "affords": []
+  }
+ ],
+ "limits": [
+  "Masses are estimates for household items, not measurements.",
+  "Colliders are boxes and Y-axis cylinders; vessels use a floor and four walls.",
+  "Liquids, food contents and lids that are part of a prop are visual only.",
+  "Homes are authored; household_scene.py rests each prop on its package colliders."
+ ]
+}
