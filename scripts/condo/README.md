@@ -1351,7 +1351,9 @@ python scripts/condo/desk_call.py
   apples and oranges, and a saucepan with a glass lid and a frying pan.
 - **Refrigerator:** milk, orange juice, eggs, four yogurts, butter, cheese,
   leftovers, jam, two cans and crisper vegetables, plus gelato and peas in the
-  freezer.
+  freezer. Food stands well apart, with the yogurts in one row 14 cm apart:
+  H3 merges items that touch, and two cups 5 mm apart became one tub in a
+  vid2char grab video.
 - **Drawers:** a cutlery tray with knives, forks and nested spoons in
   `kitchen_drawer_0_2`, and a wooden spoon, spatula and ladle in
   `island_drawer_0_1`.

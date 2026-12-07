@@ -1095,17 +1095,19 @@ def author(p):
     add(lettuce(p, (-5.62, .76, -1.58)))
     add(pepper(p, 'bell_pepper_red', (-5.40, .76, -1.30), 'pepper_red'))
     add(pepper(p, 'bell_pepper_yellow', (-5.55, .76, -1.25), 'pepper_yellow'))
-    add(milk(p, (-5.72, 1.107, -1.62)))
-    add(juice(p, (-5.72, 1.107, -1.50)))
+    # Food items stand well apart (at least ~7 cm between neighbours): H3 merges items that touch
+    # into one (two yogurt cups 5 mm apart became one tub in a vid2char grab take).
+    add(milk(p, (-5.72, 1.107, -1.64)))
+    add(juice(p, (-5.60, 1.107, -1.44)))
     add(eggs(p, (-5.47, 1.107, -1.26)))
-    for n, (flavour, text) in enumerate(FLAVOURS):
-        add(yogurt(p, f'yogurt_{flavour}', (-5.42 - .075*(n // 2), 1.457, -1.62 + .075*(n % 2)), flavour, text))
-    add(butter(p, (-5.62, 1.457, -1.27)))
-    add(cheese(p, (-5.75, 1.457, -1.62)))
+    for n, (flavour, text) in enumerate(FLAVOURS):  # one row along the shelf front, 14 cm apart
+        add(yogurt(p, f'yogurt_{flavour}', (-5.40, 1.457, -1.66 + .14*n), flavour, text))
+    add(butter(p, (-5.68, 1.457, -1.30)))
+    add(cheese(p, (-5.75, 1.457, -1.64)))
     add(leftovers(p, (-5.60, 1.807, -1.58)))
     add(jam(p, (-5.45, 1.807, -1.28)))
-    add(soda(p, 'soda_can_1', (-5.55, 2.127, -1.62), 'can_red', 'FIZZ'))
-    add(soda(p, 'soda_can_2', (-5.55, 2.127, -1.54), 'can_teal', 'FIZZ'))
+    add(soda(p, 'soda_can_1', (-5.55, 2.127, -1.64), 'can_red', 'FIZZ'))
+    add(soda(p, 'soda_can_2', (-5.55, 2.127, -1.44), 'can_teal', 'FIZZ'))
     add(ice_cream(p, (-5.62, .347, -1.60)))
     add(peas(p, (-5.52, .347, -1.28)))
     # Cutlery in the top drawer beside the hob (kitchen_drawer_0_2).
