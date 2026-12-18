@@ -2252,12 +2252,6 @@ impl OfficeController {
         let observed = Vec3::from(self.observed.pelvis);
         observed + (anchor - observed).clamp_length_max(0.025)
     }
-    /// Accept an unchanged model root or reject the entire candidate frame.
-    /// Validation must never manufacture a collision-safe or seat-supported pose.
-    pub fn resolve_root(&mut self, proposed: Vec3) -> Option<Vec3> {
-        self.permits_native_root(proposed).then_some(proposed)
-    }
-
     pub(crate) fn resolve_native_pose(&mut self, pose: &super::super::renderer::SkeletalPose) -> Option<Vec3> {
         self.native_seat_candidate = None;
         let root = Vec3::from(pose.root_pos);
@@ -2344,6 +2338,12 @@ impl OfficeController {
             if clear { self.leaving_seat = None; }
         }
         self.native_previous_pose = Some(pose.clone());
+    }
+
+    /// Accept an unchanged model root or reject the entire candidate frame.
+    /// Validation must never manufacture a collision-safe or seat-supported pose.
+    pub fn resolve_root(&mut self, proposed: Vec3) -> Option<Vec3> {
+        self.permits_native_root(proposed).then_some(proposed)
     }
 
     pub fn permits_root(&self, position: Vec3) -> bool {

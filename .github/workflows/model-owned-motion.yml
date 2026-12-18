@@ -2,11 +2,16 @@ name: Model-owned motion boundary
 on: [pull_request, push]
 jobs:
   ownership:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # its ffmpeg is the version the tissue tests were written with
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install what the tests use
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libgl1 libxrender1
+          python -m pip install -r tests/requirements.txt
       - name: No body repair or goal-driven actuator in production hooks
         run: python -m unittest discover -s tests -v
