@@ -1,0 +1,2599 @@
+{
+ "schema_version": 1,
+ "scene": "scene-household.json",
+ "props": {
+  "desk_notebook": {
+   "rests_on": "desk_shell",
+   "y": 0.788,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "desk",
+    "home": {
+     "on": "desk_shell"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "desk_pen": {
+   "rests_on": "desk_notebook",
+   "y": 0.8065,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "desk",
+    "home": {
+     "on": "desk_notebook"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "desk_coaster": {
+   "rests_on": "desk_shell",
+   "y": 0.788,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "desk",
+    "home": {
+     "on": "desk_shell"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "desk_mug": {
+   "rests_on": "desk_coaster",
+   "y": 0.7935,
+   "smart_primitive": {
+    "family": "lift_mug",
+    "area": "desk",
+    "home": {
+     "on": "desk_coaster"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cutting_board": {
+   "rests_on": "island_drawer_shell",
+   "y": 0.9755,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "island",
+    "home": {
+     "on": "island_drawer_shell"
+    },
+    "hands": "both",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "chef_knife": {
+   "rests_on": "cutting_board",
+   "y": 1.001,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "island",
+    "home": {
+     "on": "cutting_board"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "fruit_bowl": {
+   "rests_on": "island_drawer_shell",
+   "y": 0.9755,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "island_drawer_shell"
+    },
+    "hands": "both",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "apple_1": {
+   "rests_on": "fruit_bowl",
+   "y": 0.988,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "fruit_bowl",
+     "inside": "fruit_bowl"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "apple_2": {
+   "rests_on": "fruit_bowl",
+   "y": 0.988,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "fruit_bowl",
+     "inside": "fruit_bowl"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "orange_1": {
+   "rests_on": "fruit_bowl",
+   "y": 0.988,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "fruit_bowl",
+     "inside": "fruit_bowl"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "orange_2": {
+   "rests_on": "orange_1",
+   "y": 1.0585,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "orange_1",
+     "inside": "fruit_bowl"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "apple_3": {
+   "rests_on": "island_drawer_shell",
+   "y": 0.9755,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "island",
+    "home": {
+     "on": "island_drawer_shell"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "saucepan": {
+   "rests_on": "kitchen_drawer_shell",
+   "y": 0.9765,
+   "smart_primitive": {
+    "family": "lift_pan",
+    "area": "hob",
+    "home": {
+     "on": "kitchen_drawer_shell"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": [
+     {
+      "action": "cover",
+      "with": "saucepan_lid",
+      "zone": "rim"
+     }
+    ]
+   }
+  },
+  "saucepan_lid": {
+   "rests_on": "saucepan",
+   "y": 1.083,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "hob",
+    "home": {
+     "on": "saucepan"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "frying_pan": {
+   "rests_on": "kitchen_drawer_shell",
+   "y": 0.9765,
+   "smart_primitive": {
+    "family": "lift_pan",
+    "area": "hob",
+    "home": {
+     "on": "kitchen_drawer_shell"
+    },
+    "hands": "either",
+    "requires_open": [],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": []
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": []
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "lettuce": {
+   "rests_on": "fridge_body",
+   "y": 0.7605,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "bell_pepper_red": {
+   "rests_on": "fridge_body",
+   "y": 0.7605,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "bell_pepper_yellow": {
+   "rests_on": "fridge_body",
+   "y": 0.7605,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "milk_carton": {
+   "rests_on": "fridge_body",
+   "y": 1.1075,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "orange_juice": {
+   "rests_on": "fridge_body",
+   "y": 1.1075,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "egg_carton": {
+   "rests_on": "fridge_body",
+   "y": 1.1075,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "yogurt_strawberry": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "yogurt_blueberry": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "yogurt_peach": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "yogurt_vanilla": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "butter_dish": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cheese_wedge": {
+   "rests_on": "fridge_body",
+   "y": 1.4575,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "leftovers_container": {
+   "rests_on": "fridge_body",
+   "y": 1.8075,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "both",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "jam_jar": {
+   "rests_on": "fridge_body",
+   "y": 1.8075,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "soda_can_1": {
+   "rests_on": "fridge_body",
+   "y": 2.1275,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "soda_can_2": {
+   "rests_on": "fridge_body",
+   "y": 2.1275,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "fridge",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_main_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_main_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "ice_cream_tub": {
+   "rests_on": "fridge_body",
+   "y": 0.3475,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "freezer",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_freezer_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_freezer_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_freezer_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "frozen_peas": {
+   "rests_on": "fridge_body",
+   "y": 0.3475,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "freezer",
+    "home": {
+     "on": "fridge_body",
+     "inside": "kitchen_fridge"
+    },
+    "hands": "either",
+    "requires_open": [
+     "fridge_freezer_door"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "fridge_freezer_door"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "fridge_freezer_door"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cutlery_tray": {
+   "rests_on": "kitchen_drawer_0_2",
+   "y": 0.799,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "drawer",
+    "home": {
+     "on": "kitchen_drawer_0_2",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "both",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "table_knife_1": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "fork_1": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "table_knife_2": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "fork_2": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "table_knife_3": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "fork_3": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "spoon_1": {
+   "rests_on": "cutlery_tray",
+   "y": 0.8045,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "cutlery_tray",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "spoon_2": {
+   "rests_on": "spoon_1",
+   "y": 0.813,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "spoon_1",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "spoon_3": {
+   "rests_on": "spoon_2",
+   "y": 0.8215,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "spoon_2",
+     "inside": "kitchen_drawer_0_2"
+    },
+    "hands": "either",
+    "requires_open": [
+     "kitchen_drawer_0_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "kitchen_drawer_0_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "wooden_spoon": {
+   "rests_on": "island_drawer_0_1",
+   "y": 0.5215,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "island_drawer_0_1",
+     "inside": "island_drawer_0_1"
+    },
+    "hands": "either",
+    "requires_open": [
+     "island_drawer_0_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "spatula": {
+   "rests_on": "island_drawer_0_1",
+   "y": 0.5215,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "island_drawer_0_1",
+     "inside": "island_drawer_0_1"
+    },
+    "hands": "either",
+    "requires_open": [
+     "island_drawer_0_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "ladle": {
+   "rests_on": "island_drawer_0_1",
+   "y": 0.5215,
+   "smart_primitive": {
+    "family": "lift_small",
+    "area": "drawer",
+    "home": {
+     "on": "island_drawer_0_1",
+     "inside": "island_drawer_0_1"
+    },
+    "hands": "either",
+    "requires_open": [
+     "island_drawer_0_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "island_drawer_0_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "dinner_plate_1": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "dinner_plate_2": {
+   "rests_on": "dinner_plate_1",
+   "y": 1.796,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "dinner_plate_1",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "dinner_plate_3": {
+   "rests_on": "dinner_plate_2",
+   "y": 1.8115,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "dinner_plate_2",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "dinner_plate_4": {
+   "rests_on": "dinner_plate_3",
+   "y": 1.827,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "dinner_plate_3",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cereal_bowl_1": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cereal_bowl_2": {
+   "rests_on": "cereal_bowl_1",
+   "y": 1.801,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "cabinet",
+    "home": {
+     "on": "cereal_bowl_1",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cereal_bowl_3": {
+   "rests_on": "cereal_bowl_2",
+   "y": 1.8215,
+   "smart_primitive": {
+    "family": "lift_vase",
+    "area": "cabinet",
+    "home": {
+     "on": "cereal_bowl_2",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "side_plate_1": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "side_plate_2": {
+   "rests_on": "side_plate_1",
+   "y": 1.794,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "side_plate_1",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "side_plate_3": {
+   "rests_on": "side_plate_2",
+   "y": 1.8075,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "side_plate_2",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "side_plate_4": {
+   "rests_on": "side_plate_3",
+   "y": 1.821,
+   "smart_primitive": {
+    "family": "lift_flat",
+    "area": "cabinet",
+    "home": {
+     "on": "side_plate_3",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "glass_1": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 2.1305,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "glass_2": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 2.1305,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "glass_3": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 2.1305,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_0"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_0"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cabinet_mug_1": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_mug",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cabinet_mug_2": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_mug",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_1"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_1"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "cereal_box": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  },
+  "coffee_canister": {
+   "rests_on": "upper_cabinet_shell",
+   "y": 1.7805,
+   "smart_primitive": {
+    "family": "lift_bottle",
+    "area": "cabinet",
+    "home": {
+     "on": "upper_cabinet_shell",
+     "inside": "upper_cabinets"
+    },
+    "hands": "either",
+    "requires_open": [
+     "upper_cabinet_door_2"
+    ],
+    "actions": {
+     "pick_up": {
+      "pre": {
+       "at": "home",
+       "hand": "free",
+       "open": [
+        "upper_cabinet_door_2"
+       ]
+      },
+      "effect": {
+       "in_hand": true
+      }
+     },
+     "set_down": {
+      "pre": {
+       "in_hand": true,
+       "open": [
+        "upper_cabinet_door_2"
+       ]
+      },
+      "effect": {
+       "at": "home"
+      }
+     }
+    },
+    "affords": []
+   }
+  }
+ }
+}

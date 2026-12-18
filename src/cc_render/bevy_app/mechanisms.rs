@@ -11,6 +11,7 @@ struct MechanismBody;
 #[derive(Resource, Default)]
 pub(super) struct MechanismReadiness {
     hidden_nodes: HashSet<String>,
+    moved_nodes: HashSet<String>,
     bodies: usize,
     joints: usize,
 }
@@ -19,14 +20,42 @@ impl MechanismReadiness {
     pub(super) fn ready(&self, package: &ScenePackage) -> bool {
         self.bodies == package.mechanisms.iter().map(|m| m.parts.len()).sum::<usize>()
             && self.joints == package.mechanisms.iter().flat_map(|m| &m.parts).filter(|p| p.joint.is_some()).count()
-            && package.mechanisms.iter().flat_map(|m| &m.replaces_nodes).all(|n| self.hidden_nodes.contains(n))
+            && replaced_nodes(package).all(|n| self.hidden_nodes.contains(n))
+            && package.moved_nodes().iter().all(|(n, _)| self.moved_nodes.contains(n))
     }
+}
+
+/// Environment nodes hidden because a mechanism or a fixed prop replaces them.
+fn replaced_nodes(package: &ScenePackage) -> impl Iterator<Item = &String> {
+    package.mechanisms.iter().flat_map(|m| &m.replaces_nodes)
+        .chain(package.props.iter().flat_map(|p| &p.replaces_nodes))
 }
 
 pub(super) fn install(app: &mut App) {
     app.init_resource::<MechanismReadiness>()
         .add_systems(Startup, spawn)
-        .add_systems(Update, (hide_replaced_nodes, observe_registration));
+        .add_systems(Update, (hide_replaced_nodes, move_relocated_nodes, observe_registration));
+}
+
+/// Shift top-level environment nodes that stand in for re-placed props (see `SceneProp::moves_node`).
+fn move_relocated_nodes(
+    package: Res<ScenePackage>,
+    mut added: Query<(Entity, &Name, &mut Transform), Added<Name>>,
+    parents: Query<&Parent>,
+    roots: Query<Entity, With<super::camera::EnvironmentSceneRoot>>,
+    mut readiness: ResMut<MechanismReadiness>,
+) {
+    let moved = package.moved_nodes();
+    if moved.is_empty() { return; }
+    let roots: Vec<_> = roots.iter().collect();
+    for (entity, name, mut transform) in &mut added {
+        let Some((_, offset)) = moved.iter().find(|(n, _)| n == name.as_str()) else { continue };
+        if !super::camera::is_descendant_of_any(entity, &parents, &roots)
+            || readiness.moved_nodes.contains(name.as_str()) { continue; }
+        transform.translation += Vec3::from(*offset);
+        readiness.moved_nodes.insert(name.to_string());
+        tracing::info!(target: "cc_render", node=%name, ?offset, "environment node moved to stand in for a prop");
+    }
 }
 
 fn spawn(
@@ -110,7 +139,7 @@ fn hide_replaced_nodes(
 ) {
     let roots: Vec<_> = roots.iter().collect();
     for (entity, name) in &added {
-        if !package.mechanisms.iter().flat_map(|m| &m.replaces_nodes).any(|n| n == name.as_str())
+        if !replaced_nodes(&package).any(|n| n == name.as_str())
             || !super::camera::is_descendant_of_any(entity, &parents, &roots) { continue; }
         commands.entity(entity).insert(Visibility::Hidden);
         readiness.hidden_nodes.insert(name.to_string());

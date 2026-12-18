@@ -93,6 +93,13 @@ pub struct CcRenderManifestParams {
     /// When true, emit Video continuously once ready (skips A+V pairing
     /// and audio buffer drain). Used by live WebRTC pipelines.
     pub realtime_mode: bool,
+    /// Blinks and an emotion-tag resting expression as a live face layer
+    /// (`cc_render::idle_face`), for talking avatars with no camera-driven face.
+    pub idle_face: bool,
+    /// The behavior lane (`blendshapes_block`, openspec: add-ellsa-behavior-face):
+    /// `{"gate_path": "...", "underrun_target": 0.02, "max_preroll_ms": 100, "release_ms": 300}`,
+    /// every key optional. An invalid gate file fails node creation, naming the problem.
+    pub behavior_lane: crate::cc_render::behavior_lane::LaneParams,
     /// Private deployment binding for authenticated renderer scene jobs.
     pub scene_key_file: Option<PathBuf>,
     pub scene_geometry_file: Option<PathBuf>,
@@ -121,6 +128,8 @@ impl Default for CcRenderManifestParams {
             cc5_materials: false,
             studio_lighting: true,
             realtime_mode: false,
+            idle_face: false,
+            behavior_lane: Default::default(),
             scene_key_file: None,
             scene_geometry_file: None,
             present: Default::default(),
@@ -140,6 +149,7 @@ fn build_node(params: CcRenderManifestParams) -> Result<CcRenderNode, String> {
     let arkit_map_path = params
         .arkit_map_path
         .ok_or_else(|| "CcRenderNode requires 'arkit_map_path' (resolved JSON)".to_string())?;
+    let behavior_gate = behavior_gate(&params.behavior_lane)?;
 
     let config = CcRenderConfig {
         glb_path,
@@ -155,6 +165,9 @@ fn build_node(params: CcRenderManifestParams) -> Result<CcRenderNode, String> {
         cc5_materials: params.cc5_materials,
         studio_lighting: params.studio_lighting,
         realtime_mode: params.realtime_mode,
+        idle_face: params.idle_face,
+        behavior_lane: params.behavior_lane,
+        behavior_gate,
         scene_key_file: params.scene_key_file,
         scene_geometry_file: params.scene_geometry_file,
         present: params.present,
@@ -164,6 +177,19 @@ fn build_node(params: CcRenderManifestParams) -> Result<CcRenderNode, String> {
     CcRenderNode::new(config).map_err(|e| format!("CcRenderNode spawn failed: {e}"))
 }
 
+/// The behavior gate the node runs with: the shipped table, or the lane's `gate_path`. Loaded
+/// before the renderer spawns, so an invalid table fails startup with the loader's error.
+fn behavior_gate(
+    lane: &crate::cc_render::behavior_lane::LaneParams,
+) -> Result<std::sync::Arc<crate::cc_render::behavior_gate::BehaviorGate>, String> {
+    use crate::cc_render::behavior_gate::BehaviorGate;
+    let gate = match &lane.gate_path {
+        Some(path) => BehaviorGate::load(path)?,
+        None => BehaviorGate::shipped(),
+    };
+    Ok(std::sync::Arc::new(gate))
+}
+
 #[derive(Default)]
 pub struct CcRenderNodeFactory;
 
@@ -171,6 +197,9 @@ impl CcRenderNodeFactory {
     /// Authored outputs for in-process hosts to negotiate media before SDP.
     pub fn output_schema() -> remotemedia_plugin_sdk::traits::schema::NodeSchema {
         use remotemedia_plugin_sdk::traits::schema::{NodeSchema, RuntimeDataType};
+        // Decoded remote video is also taken (the scene's video screens), but is not declared:
+        // the WebRTC host plans a node that accepts the kind it produces as a pass-through and
+        // would announce no outbound avatar video.
         NodeSchema::new("CcRenderNode")
             .accepts([RuntimeDataType::Audio, RuntimeDataType::Json, RuntimeDataType::Text])
             .produces([RuntimeDataType::Video, RuntimeDataType::Audio, RuntimeDataType::Json])
@@ -230,6 +259,43 @@ mod params_tests {
         assert_eq!(o.margin, 24);
         assert_eq!(p.quality, Some(RenderQuality::Medium));
         assert!(serde_json::from_str::<CcRenderManifestParams>(r#"{"quality":"ultra"}"#).is_err());
+    }
+
+    #[test]
+    fn schema_keeps_the_avatar_video_an_outbound_stream() {
+        // A host plans a video output only for a node producing video it does not accept.
+        use remotemedia_plugin_sdk::traits::schema::RuntimeDataType;
+        let schema = CcRenderNodeFactory::output_schema();
+        assert!(schema.produces.contains(&RuntimeDataType::Video));
+        assert!(!schema.accepts.contains(&RuntimeDataType::Video));
+    }
+
+    #[test]
+    fn behavior_lane_params_and_invalid_gate_fail_startup() {
+        let p: CcRenderManifestParams = serde_json::from_str(r#"{"glb_path":"a.glb"}"#).unwrap();
+        assert_eq!(p.behavior_lane, Default::default());
+        assert_eq!(p.behavior_lane.max_preroll_ms, 100);
+        assert!(serde_json::from_str::<CcRenderManifestParams>(r#"{"behavior_lane":{"preroll":1}}"#).is_err());
+        let dir = std::env::temp_dir().join(format!("cc-gate-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("gate.json");
+        let mut table: serde_json::Value =
+            serde_json::from_str(crate::cc_render::behavior_gate::SHIPPED_GATE).unwrap();
+        table["channels"]["mouthGrin"] = serde_json::json!({"listening": "drop", "speaking": "drop"});
+        std::fs::write(&path, table.to_string()).unwrap();
+        let params = CcRenderManifestParams {
+            glb_path: Some("a.glb".into()),
+            arkit_map_path: Some("a.json".into()),
+            behavior_lane: crate::cc_render::behavior_lane::LaneParams {
+                gate_path: Some(path.clone()),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        // Fails before the renderer spawns, naming the channel.
+        let err = build_node(params).unwrap_err();
+        assert!(err.contains("mouthGrin"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

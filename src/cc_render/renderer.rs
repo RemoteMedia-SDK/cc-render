@@ -37,6 +37,7 @@ pub struct ArkitPose {
 /// rotations alone produce visually correct wave/sit/point/dance.
 #[derive(Debug, Clone)]
 pub struct SkeletalPose {
+    pub soma77: Vec<[f32; 4]>,
     pub stream: Option<super::office::timeline::StreamIdentity>,
     /// 22 parent-local quaternions in SMPL_22_NAMES order.
     pub joint_quats: [[f32; 4]; 22],
@@ -56,7 +57,8 @@ impl SkeletalPose {
         if self.root_pos.iter().any(|x| !x.is_finite()) {
             return None;
         }
-        for q in &mut self.joint_quats {
+        if !self.soma77.is_empty() && self.soma77.len() != 77 { return None; }
+        for q in self.joint_quats.iter_mut().chain(&mut self.soma77) {
             let norm = q.iter().map(|x| x * x).sum::<f32>().sqrt();
             if !norm.is_finite() || norm < 1e-4 {
                 return None;
@@ -73,6 +75,7 @@ impl SkeletalPose {
     pub fn rest() -> Self {
         Self {
             joint_quats: [[0.0, 0.0, 0.0, 1.0]; 22],
+            soma77: Vec::new(),
             stream: None,
             root_pos: [0.0, 0.0, 0.0],
             pts_ms: 0,
@@ -272,6 +275,15 @@ impl Default for RendererConfig {
     }
 }
 
+/// One decoded frame of the call's remote video (`Rgba32`, rows top to bottom) for the
+/// scene's video screens.
+#[derive(Clone, Debug)]
+pub struct ScreenFrame {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+}
+
 /// Abstraction over the renderer so tests can inject a mock without
 /// spawning the heavy Bevy thread + GPU device. Production code uses
 /// [`CcRenderer`]; unit tests construct a fake that records pushed
@@ -311,6 +323,8 @@ pub trait Renderer: Send + Sync {
     /// Wear (`true`, the default) or take off the avatar's face mask: its
     /// primitives whose material carries `extras.face_mask`. Display only.
     fn face_mask(&self, _worn: bool) {}
+    /// Show a remote video frame on the scene's video screens (latest wins). Display only.
+    fn screen_frame(&self, _frame: Arc<ScreenFrame>) {}
     fn spawn_prop(&self, _cmd: PropCmd) {}
     fn despawn_prop(&self, _id: PropId) {}
     fn grab(&self, _cmd: GrabCmd) {}
@@ -356,6 +370,7 @@ pub struct CcRenderer {
     weather_revision: std::sync::atomic::AtomicU64,
     water: super::scene_water::WaterControl,
     face_mask_tx: watch::Sender<bool>,
+    screen_tx: watch::Sender<Option<Arc<ScreenFrame>>>,
     /// `Present::Offline`: lets one frame render per step; frames come
     /// straight from the render world.
     pub(super) offline: Option<OfflineChannels>,
@@ -405,6 +420,9 @@ impl Renderer for CcRenderer {
     }
     fn face_mask(&self, worn: bool) {
         Self::set_face_mask(self, worn);
+    }
+    fn screen_frame(&self, frame: Arc<ScreenFrame>) {
+        let _ = self.screen_tx.send(Some(frame));
     }
     fn grab(&self, cmd: GrabCmd) {
         let _ = self.grab_cmd_tx.send(GrabOrRelease::Grab(cmd));
@@ -484,6 +502,7 @@ impl CcRenderer {
         };
 
         let (face_mask_tx, face_mask_rx) = watch::channel(true);
+        let (screen_tx, screen_rx) = watch::channel(None);
 
         // The overlay window comes up first: it picks the render size
         // (side x monitor scale), and a failure fails the spawn.
@@ -529,6 +548,7 @@ impl CcRenderer {
                     weather_bridge,
                     water_bridge,
                     face_mask_rx,
+                    screen_rx,
                     overlay,
                     offline_gate,
                 );
@@ -554,6 +574,7 @@ impl CcRenderer {
             weather_rx,
             weather_revision: std::sync::atomic::AtomicU64::new(0),
             face_mask_tx,
+            screen_tx,
             offline,
         })
     }
@@ -921,6 +942,7 @@ fn run_bevy_app(
     weather_bridge: super::scene_weather::WeatherBridge,
     water_bridge: super::scene_water::WaterBridge,
     face_mask_rx: watch::Receiver<bool>,
+    screen_rx: watch::Receiver<Option<Arc<ScreenFrame>>>,
     overlay: Option<super::overlay::OverlaySink>,
     offline: Option<super::bevy_app::OfflineGate>,
 ) {
@@ -940,6 +962,7 @@ fn run_bevy_app(
         weather_bridge,
         water_bridge,
         face_mask_rx,
+        screen_rx,
         overlay,
         offline,
     );

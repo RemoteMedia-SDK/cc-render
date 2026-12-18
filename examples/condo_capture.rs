@@ -138,7 +138,8 @@ fn capture_asset_paths(args: &[String], folder: &Path, package: &serde_json::Val
         paths.push(folder.join(cloth["surface"].as_str()
             .ok_or_else(|| anyhow::anyhow!("missing cloth surface"))?));
     }
-    for prop in package["props"].as_array().into_iter().flatten() {
+    // A prop that moves a baked environment node has no geometry file of its own.
+    for prop in package["props"].as_array().into_iter().flatten().filter(|p| p["moves_node"].is_null()) {
         paths.push(folder.join(prop["geometry"].as_str()
             .ok_or_else(|| anyhow::anyhow!("missing prop geometry"))?));
     }

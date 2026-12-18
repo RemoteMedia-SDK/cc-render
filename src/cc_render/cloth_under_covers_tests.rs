@@ -85,6 +85,7 @@ fn body() -> Body {
     assert_eq!(fixture["kind"], "model_generated_posture_fixture");
     let quats: Vec<[f32; 4]> = serde_json::from_value(fixture["joint_quats_xyzw"].clone()).unwrap();
     let pose = SkeletalPose {
+        soma77: Vec::new(),
         stream: None,
         joint_quats: quats.try_into().unwrap(),
         root_pos: serde_json::from_value(fixture["root_pos"].clone()).unwrap(),

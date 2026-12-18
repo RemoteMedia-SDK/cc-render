@@ -3,7 +3,11 @@
 pub(super) mod assets;
 pub(super) mod camera;
 pub(super) mod capture;
+mod camera_cut;
+mod clips;
+mod soma;
 mod face_mask;
+mod video_screens;
 pub(super) mod gpu_select;
 mod hud;
 pub(super) mod joint_debug;
@@ -381,6 +385,7 @@ pub(super) fn run(
     weather_bridge: super::scene_weather::WeatherBridge,
     water_bridge: super::scene_water::WaterBridge,
     face_mask_rx: watch::Receiver<bool>,
+    screen_rx: watch::Receiver<Option<Arc<super::renderer::ScreenFrame>>>,
     overlay: Option<super::overlay::OverlaySink>,
     offline: Option<OfflineGate>,
 ) {
@@ -616,6 +621,8 @@ pub(super) fn run(
     .add_systems(Startup, (setup_scene, configure_gizmo_overlay, hud::spawn_home_hud))
     .add_systems(Update, hud::update_home_hud);
     face_mask::plugin(&mut app, face_mask_rx);
+    camera_cut::install(&mut app);
+    clips::install(&mut app);
     app.add_systems(
         Update,
         (
@@ -706,6 +713,7 @@ pub(super) fn run(
         app.insert_resource(weather_bridge);
         app.insert_resource(water_bridge);
         environment::install(&mut app, package);
+        video_screens::install(&mut app, screen_rx);
     }
 
     match (&overlay_px, offline_step) {

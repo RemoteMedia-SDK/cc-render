@@ -26,7 +26,7 @@ impl StreamIdentity {
         identity.valid().then_some(Some(identity))
     }
     pub fn valid(&self) -> bool {
-        !self.session_id.is_empty() && self.skeleton_id == "smpl22" && self.root_mode == "world"
+        !self.session_id.is_empty() && matches!(self.skeleton_id.as_str(), "smpl22" | "soma77") && self.root_mode == "world"
     }
 }
 #[derive(Resource, Default)]
@@ -63,7 +63,7 @@ impl PoseTimeline {
             self.committed_knots.back().is_none_or(|last| p.pts_ms > last.pts_ms)) {
             self.committed_knots.push_back(held.clone());
         }
-        while self.committed_knots.len() > 136 { self.committed_knots.pop_front(); }
+        while self.committed_knots.len() > 204 { self.committed_knots.pop_front(); }
     }
     /// Includes the source knot immediately before the requested time and one
     /// known future knot for interpolation. Never authorizes extrapolation.
@@ -97,7 +97,7 @@ impl PoseTimeline {
         let last = self.queue.back()?.pts_ms;
         self.queue
             .iter()
-            .filter(|p| p.pts_ms >= self.watermark + 150 && (last - p.pts_ms) % 200 == 0)
+            .filter(|p| p.pts_ms >= self.watermark + 150 && ((last * 30 + 500) / 1000 - (p.pts_ms * 30 + 500) / 1000) % 4 == 0)
             .min_by_key(|p| p.pts_ms.abs_diff(self.watermark + 500))
             .map(|p| (p.pts_ms, p.root_pos))
     }
@@ -146,9 +146,9 @@ impl PoseTimeline {
             self.epoch = Some((now, self.watermark));
             self.starved = false;
         }
-        if self.queue.len() < 136 {
+        if self.queue.len() < 204 {
             self.queue.push_back(p);
-        } // Core40 + maximum 4.4s scene prefetch and token margin; bounded to 6.8s
+        } // SOMA60 plus 4.4s of scene prefetch and token margin (6.8s at 30 Hz)
     }
     pub fn sample(&mut self, now: f64) -> Option<SkeletalPose> {
         let (epoch, base) = self.epoch?;
@@ -157,7 +157,7 @@ impl PoseTimeline {
             let pose = self.queue.pop_front().expect("checked front");
             self.committed_knots.push_back(pose.clone());
             self.displayed = Some(pose);
-            while self.committed_knots.len() > 136 { self.committed_knots.pop_front(); }
+            while self.committed_knots.len() > 204 { self.committed_knots.pop_front(); }
         }
         let a = self.displayed.as_ref()?;
         let Some(b) = self.queue.front() else {
@@ -177,6 +177,9 @@ impl PoseTimeline {
             out.joint_quats[i] = Quat::from_array(a.joint_quats[i])
                 .slerp(Quat::from_array(b.joint_quats[i]), alpha)
                 .to_array();
+        }
+        for (local, next) in out.soma77.iter_mut().zip(&b.soma77) {
+            *local = Quat::from_array(*local).slerp(Quat::from_array(*next), alpha).to_array();
         }
         self.watermark = pts;
         self.displayed = Some(out.clone());
@@ -538,6 +541,12 @@ impl WorldMotion<'_, '_> {
             }
         }
         let position = resolved?;
+        self.local_from_world(pelvis, position)
+    }
+
+    /// A world-space pelvis position as the pelvis's parent-local translation (recorded clips
+    /// carry the displayed, already resolved world position).
+    pub fn local_from_world(&self, pelvis: Entity, position: Vec3) -> Option<Vec3> {
         let parent = self.parents.get(pelvis).ok()?;
         Some(
             self.globals
@@ -547,5 +556,11 @@ impl WorldMotion<'_, '_> {
                 .inverse()
                 .transform_point3(position),
         )
+    }
+
+    /// The world position of a parent-local pelvis translation (for recording what is displayed).
+    pub fn world_from_local(&self, pelvis: Entity, local: Vec3) -> Option<Vec3> {
+        let parent = self.parents.get(pelvis).ok()?;
+        Some(self.globals.get(parent.get()).ok()?.affine().transform_point3(local))
     }
 }

@@ -130,7 +130,7 @@ fn node_local(node: &Value) -> Mat4 {
     Mat4::from_scale_rotation_translation(Vec3::new(s[0], s[1], s[2]), Quat::from_xyzw(r[0], r[1], r[2], r[3]), Vec3::new(t[0], t[1], t[2]))
 }
 
-/// Shaped copy of `glb` for `delta` (from `pack.evaluate`).
+/// Shaped copy of `glb` for `delta` (from [`crate::EyeFit::evaluate`], or `pack.evaluate`).
 pub fn shape_glb(glb: &[u8], pack: &ShapePack, delta: &ShapeDelta) -> Result<Vec<u8>> {
     if delta.verts.len() != pack.vertex_count {
         bail!("delta has {} vertices, pack {}", delta.verts.len(), pack.vertex_count);
@@ -139,7 +139,7 @@ pub fn shape_glb(glb: &[u8], pack: &ShapePack, delta: &ShapeDelta) -> Result<Vec
 }
 
 /// Shaped copy of an HD character GLB (CC5 export at `map.level`, `_CCIDX` in
-/// CC5's HD vertex order) for an HD delta (`map.expand(&pack.evaluate(w))`).
+/// CC5's HD vertex order) for an HD delta (`map.expand(&delta)`).
 pub fn shape_glb_hd(glb: &[u8], pack: &ShapePack, map: &SubdivMap, hd_delta: &ShapeDelta) -> Result<Vec<u8>> {
     if hd_delta.verts.len() != map.vertex_count {
         bail!("delta has {} vertices, HD map {}", hd_delta.verts.len(), map.vertex_count);
@@ -289,6 +289,42 @@ fn shape(glb: &[u8], joints: &[String], mesh_offset: &dyn Fn(&str) -> Option<u32
         }
     }
     write(&g)
+}
+
+/// World-space bind position of each global vertex (`None`: not in the GLB).
+pub(crate) fn bind_positions(glb: &[u8], count: usize, mesh_offset: &dyn Fn(&str) -> Option<u32>) -> Result<Vec<Option<[f32; 3]>>> {
+    let g = parse(glb)?;
+    let list = |k: &str| g.json[k].as_array().map_or(&[][..], |a| a);
+    let (nodes, meshes) = (list("nodes"), list("meshes"));
+    let (_, _, world) = hierarchy(nodes)?;
+    let mut out = vec![None; count];
+    for n in nodes {
+        let Some(mesh) = n["mesh"].as_u64().and_then(|m| meshes.get(m as usize)) else { continue };
+        let name = mesh["name"].as_str().unwrap_or_default();
+        let Some(offset) = mesh_offset(name) else { continue };
+        let to_world = match n["skin"].as_u64() {
+            Some(s) => {
+                let skin = &g.json["skins"][s as usize];
+                let joint = skin["joints"][0].as_u64().context("skin joints")? as usize;
+                let acc = skin["inverseBindMatrices"].as_u64().context("skin without inverseBindMatrices")? as usize;
+                let ibm: Vec<[f32; 16]> = read_f32s(&g, acc)?;
+                world[joint] * Mat4::from_cols_array(ibm.first().context("no inverse bind matrix")?)
+            }
+            None => Mat4::IDENTITY, // as `shape` writes them
+        };
+        for prim in mesh["primitives"].as_array().into_iter().flatten() {
+            let attrs = &prim["attributes"];
+            let (Some(pos), Some(idx)) = (attrs["POSITION"].as_u64(), attrs["_CCIDX"].as_u64()) else {
+                bail!("mesh {name} lacks POSITION or _CCIDX");
+            };
+            let idx: Vec<[f32; 1]> = read_f32s(&g, idx as usize)?;
+            for ([i], p) in idx.into_iter().zip(read_f32s::<3>(&g, pos as usize)?) {
+                let v = out.get_mut(offset as usize + i as usize).ok_or_else(|| anyhow!("{name}: _CCIDX {i} past pack"))?;
+                *v = Some(to_world.transform_point3(Vec3::from(p)).into());
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// A morph target [`bake_morphs`] wrote: the expression and the meshes it went on.

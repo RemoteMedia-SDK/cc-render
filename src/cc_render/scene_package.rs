@@ -69,6 +69,9 @@ pub struct ScenePackage {
     pub water_fixtures: Vec<super::scene_water::WaterFixture>,
     #[serde(default)]
     pub props: Vec<super::scene_props::SceneProp>,
+    /// Display surfaces that show the call's remote video (a desk monitor).
+    #[serde(default)]
+    pub video_screens: Vec<SceneVideoScreen>,
     /// Package-relative file of declared zones and interactions by object id (the office
     /// overlay format), kept apart from geometry.
     #[serde(default)]
@@ -97,6 +100,36 @@ pub struct SceneLightDiffuser {
     pub mesh: String,
     /// Linear emissive colour multiplier, with camera exposure applied.
     pub emissive_strength: f32,
+}
+
+/// A picture laid over an environment display: a quad of `size_m` centred on `center`, facing
+/// `normal` with world +Y up. It shows the latest remote video frame (cropped to fill), and stays
+/// hidden while no video arrives, leaving the display as authored.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SceneVideoScreen {
+    pub id: String,
+    /// Picture centre, just in front of the display surface it covers.
+    pub center: [f32; 3],
+    /// Direction the picture faces (towards its viewer); normalized on use.
+    pub normal: [f32; 3],
+    /// Picture width and height, metres.
+    pub size_m: [f32; 2],
+    /// Luminance of a white pixel, cd/m²; the camera's exposure applies as to any light.
+    pub luminance_nits: f32,
+}
+
+impl SceneVideoScreen {
+    /// World transform of a `Rectangle` (in its XY plane, facing +Z) laid on this screen:
+    /// local +X to the viewer's right, +Y up, +Z along `normal`.
+    pub fn transform(&self) -> bevy::prelude::Transform {
+        use bevy::prelude::{Mat3, Quat, Transform, Vec3};
+        let normal = Vec3::from(self.normal).normalize();
+        let right = Vec3::Y.cross(normal).normalize();
+        let up = normal.cross(right);
+        Transform::from_translation(self.center.into())
+            .with_rotation(Quat::from_mat3(&Mat3::from_cols(right, up, normal)))
+    }
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -189,12 +222,25 @@ impl ScenePackage {
                 && solid.half_extents.iter().all(|h| solid.border_radius_m < *h), "invalid solid border radius");
         }
         validate_point_lights(&self.point_lights)?;
+        validate_video_screens(&self.video_screens)?;
         super::scene_water::validate(&self.water_fixtures)?;
         super::scene_mechanism::validate_mechanisms(&self.mechanisms, &self.solids)?;
         ensure!(self.props.len() <= 128, "scene prop capacity exceeded");
+        let mut replaced_nodes: HashSet<&str> = self.mechanisms.iter()
+            .flat_map(|m| m.replaces_nodes.iter().map(String::as_str)).collect();
         for prop in &self.props {
             prop.validate()?;
-            ensure!(!self.solids.iter().any(|s| s.id == prop.object.id), "prop duplicates solid id");
+            ensure!(!self.solids.iter().any(|s| s.id == prop.object.id)
+                || prop.replaces_solid.as_deref() == Some(prop.object.id.as_str()), "prop duplicates solid id");
+            if let Some(solid) = &prop.replaces_solid {
+                ensure!(self.solids.iter().any(|s| &s.id == solid), "prop replaces unknown solid: {solid}");
+                ensure!(!self.mechanisms.iter().any(|m| &m.replaces_solid == solid)
+                    && self.props.iter().filter(|p| p.replaces_solid.as_ref() == Some(solid)).count() == 1,
+                    "solid replaced more than once: {solid}");
+            }
+            for node in prop.replaces_nodes.iter().chain(&prop.moves_node) {
+                ensure!(replaced_nodes.insert(node.as_str()), "duplicate replacement node: {node}");
+            }
         }
         for source in self.water_fixtures.iter().filter_map(|f| f.container.as_ref()) {
             ensure!(self.props.iter().any(|p| p.object.id == source.prop && p.object.dynamic),
@@ -224,9 +270,20 @@ impl ScenePackage {
             .chain(self.props.iter().map(|p| p.object.clone())).collect()
     }
 
+    /// Environment nodes moved to stand in for props: (node name, world offset).
+    pub(crate) fn moved_nodes(&self) -> Vec<(String, [f32; 3])> {
+        self.props.iter().filter_map(|prop| {
+            let node = prop.moves_node.as_ref()?;
+            let solid = self.solids.iter().find(|s| Some(&s.id) == prop.replaces_solid.as_ref())?;
+            let offset = [0, 1, 2].map(|i| prop.object.position[i] - solid.position[i]);
+            Some((node.clone(), offset))
+        }).collect()
+    }
+
     pub(crate) fn static_solids(&self) -> impl Iterator<Item = &SceneSolid> {
         self.solids.iter().filter(|solid|
-            !self.mechanisms.iter().any(|mechanism| mechanism.replaces_solid == solid.id))
+            !self.mechanisms.iter().any(|mechanism| mechanism.replaces_solid == solid.id)
+            && !self.props.iter().any(|prop| prop.replaces_solid.as_deref() == Some(solid.id.as_str())))
     }
 }
 
@@ -252,9 +309,55 @@ fn validate_point_lights(lights: &[ScenePointLight]) -> Result<()> {
     Ok(())
 }
 
+fn validate_video_screens(screens: &[SceneVideoScreen]) -> Result<()> {
+    ensure!(screens.len() <= 8, "video screen capacity exceeded");
+    let mut ids = HashSet::new();
+    for screen in screens {
+        ensure!(!screen.id.is_empty() && ids.insert(&screen.id), "duplicate/empty video screen id");
+        let [x, y, z] = screen.normal;
+        // Up is world +Y, so the picture must not face straight up or down.
+        ensure!(finite(&screen.center) && finite(&screen.normal) && (x * x + z * z).sqrt() > 0.1 * (x * x + y * y + z * z).sqrt()
+            && positive(&screen.size_m) && screen.size_m.iter().all(|m| *m <= 10.0)
+            && positive(&[screen.luminance_nits]) && screen.luminance_nits <= 10_000.0,
+            "invalid video screen: {}", screen.id);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn video_screens_face_their_viewer_upright() {
+        let screen: SceneVideoScreen = serde_json::from_value(serde_json::json!({
+            "id":"monitor","center":[1.67,1.2,-3.15],"normal":[-1,0,0],"size_m":[0.68,0.38],"luminance_nits":200
+        })).unwrap();
+        let t = screen.transform();
+        let near = |a: bevy::prelude::Vec3, b: bevy::prelude::Vec3| (a - b).length() < 1e-5;
+        assert!(near(t.forward().into(), bevy::prelude::Vec3::X), "picture faces -X, so a viewer looks along +X");
+        assert!(near(t.up().into(), bevy::prelude::Vec3::Y));
+        // Seen from the chair (looking +X), the picture's +X runs to the viewer's right (+Z): not mirrored.
+        assert!(near(t.right().into(), bevy::prelude::Vec3::Z));
+        let mut p = fixture();
+        p.video_screens = vec![screen.clone()];
+        assert!(p.validate().is_ok());
+        p.video_screens.push(screen.clone());
+        assert!(p.validate().is_err(), "duplicate id");
+        for bad in [
+            serde_json::json!({"normal":[0,1,0]}), serde_json::json!({"size_m":[0,0.3]}),
+            serde_json::json!({"luminance_nits":0}), serde_json::json!({"center":[f32::NAN,0,0]}),
+        ] {
+            let mut value = serde_json::to_value(serde_json::json!({
+                "id":"monitor","center":[1.67,1.2,-3.15],"normal":[-1,0,0],"size_m":[0.68,0.38],"luminance_nits":200
+            })).unwrap();
+            for (k, v) in bad.as_object().unwrap() { value[k] = v.clone(); }
+            let Ok(screen) = serde_json::from_value::<SceneVideoScreen>(value) else { continue };
+            let mut p = fixture();
+            p.video_screens = vec![screen];
+            assert!(p.validate().is_err(), "{bad}");
+        }
+    }
 
     fn fixture() -> ScenePackage {
         serde_json::from_value(serde_json::json!({

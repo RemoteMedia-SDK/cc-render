@@ -1,0 +1,13 @@
+# What the tests import, at the versions recorded in
+# artifacts/soft-tissue/checkpoint/environment.json. Newer tetgen returns more
+# values than build_skin_tissue_volume.py unpacks. Not recorded there: rtree,
+# trimesh and vtk (newer vtk lacks a class pyvista 0.44 imports).
+# The tests also need /usr/bin/ffmpeg and /usr/bin/ffprobe.
+numpy==1.26.4
+pillow==11.1.0
+pyvista==0.44.1
+rtree==1.4.1
+scipy==1.17.1
+tetgen==0.6.4
+trimesh==5.2.5
+vtk==9.3.1

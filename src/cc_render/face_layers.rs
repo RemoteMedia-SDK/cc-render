@@ -58,6 +58,11 @@ impl FaceLayers {
         self.live.clone().unwrap_or_default()
     }
 
+    /// The face to show at `now`, without new input.
+    pub fn face(&self, now: Instant) -> ArkitPose {
+        self.compose(now)
+    }
+
     /// How much of the articulation speech owns at `now` (0..=1).
     pub fn speech_weight(&self, now: Instant) -> f32 {
         let Some((_, at)) = &self.speech else { return 0.0 };

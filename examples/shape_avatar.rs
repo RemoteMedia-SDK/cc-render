@@ -14,8 +14,9 @@ fn main() -> anyhow::Result<()> {
     let pack = ShapePack::load(Path::new(&args[2]))?;
     let wanted: HashMap<String, f32> = serde_json::from_slice(&std::fs::read(&args[3])?)?;
     let weights = pack.weights_from(wanted.iter().map(|(k, &v)| (k.as_str(), v)))?;
-    let delta = pack.evaluate(&weights);
-    let out = shape_glb(&std::fs::read(&args[1])?, &pack, &delta)?;
+    let character = std::fs::read(&args[1])?;
+    let delta = cc5_shape::EyeFit::new(&character, &pack, None)?.evaluate(&pack, &weights);
+    let out = shape_glb(&character, &pack, &delta)?;
     std::fs::write(&args[4], out)?;
     println!("wrote {} ({} slider(s) set)", args[4], wanted.len());
     Ok(())

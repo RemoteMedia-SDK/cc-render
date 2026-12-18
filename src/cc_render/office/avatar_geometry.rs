@@ -415,6 +415,7 @@ mod tests {
         .unwrap();
         for frame in fixture["frames"].as_array().unwrap() {
             let pose = SkeletalPose {
+                soma77: Vec::new(),
                 stream: None,
                 pts_ms: 0,
                 joint_quats: serde_json::from_value(frame["quaternions"].clone()).unwrap(),

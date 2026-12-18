@@ -156,6 +156,31 @@ impl SubdivMap {
         out
     }
 
+    /// Where the base vertices are, from HD positions: each is taken to be at the HD vertex it
+    /// weighs most in (subdivision smooths that one a little, well under a millimetre on a face).
+    pub fn base_positions(&self, hd: &[Option<[f32; 3]>]) -> Vec<Option<[f32; 3]>> {
+        assert_eq!(hd.len(), self.vertex_count, "one entry per HD vertex");
+        let mut out = vec![None; self.base_vertex_count];
+        for (m, st) in self.meshes.iter().zip(&self.stencils) {
+            let src = &hd[m.offset as usize..(m.offset + m.count) as usize];
+            let dst = &mut out[m.base_offset as usize..(m.base_offset + m.base_count) as usize];
+            let Some(s) = st else {
+                dst.copy_from_slice(src);
+                continue;
+            };
+            let mut best = vec![0.0f32; dst.len()];
+            for (r, p) in src.iter().enumerate() {
+                for k in s.indptr[r] as usize..s.indptr[r + 1] as usize {
+                    let b = s.indices[k] as usize;
+                    if s.weights[k] > best[b] && p.is_some() {
+                        (best[b], dst[b]) = (s.weights[k], *p);
+                    }
+                }
+            }
+        }
+        out
+    }
+
     /// A base-space [`ShapeDelta`] (from `ShapePack::evaluate`) in the HD space;
     /// joints are unchanged.
     pub fn expand(&self, d: &ShapeDelta) -> ShapeDelta {
@@ -197,6 +222,9 @@ mod tests {
         let out = m.expand_verts(&[[1.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 4.0, 2.0]]);
         assert_eq!(out, vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 4.0, 2.0], [0.0, 3.0, 1.0]]);
         assert_eq!(m.mesh_offset("B"), Some(2));
+        // and back: B's third vertex lies between the two it comes from
+        let hd: Vec<_> = out.iter().copied().map(Some).collect();
+        assert_eq!(m.base_positions(&hd)[2..], [Some([0.0, 2.0, 0.0]), Some([0.0, 4.0, 2.0])]);
     }
 
     #[test]

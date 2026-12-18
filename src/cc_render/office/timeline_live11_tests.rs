@@ -6,6 +6,7 @@ fn captured_pose(value: &serde_json::Value) -> SkeletalPose {
     // Diagnostics nest identity; native envelopes carry it at their top level.
     let stream = value.get("stream").unwrap_or(value);
     SkeletalPose {
+        soma77: Vec::new(),
         stream: StreamIdentity::from_envelope(stream).unwrap(),
         joint_quats: serde_json::from_value(value["joint_quats_xyzw"].clone()).unwrap(),
         root_pos: serde_json::from_value(value["root_pos"].clone()).unwrap(),

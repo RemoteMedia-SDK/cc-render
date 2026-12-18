@@ -100,6 +100,12 @@ impl AppliedWeather {
         }
     }
 
+    /// Pin camera exposure (a camera cut's look); `None` returns to the weather's exposure.
+    pub(super) fn set_exposure_override(&mut self, ev100: Option<f32>) {
+        self.exposure_override = ev100;
+        if let Some(exposure) = ev100 { self.current.lighting.exposure = exposure; }
+    }
+
     fn snapshot(&self, elapsed_seconds: f64) -> WeatherSnapshot {
         WeatherSnapshot {
             request_id: self.request_id, target: self.target, progress: self.progress(), elapsed_seconds,

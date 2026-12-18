@@ -74,7 +74,7 @@ use bevy::picking::mesh_picking::ray_cast::{MeshRayCast, RayCastSettings};
 use bevy::render::view::NoFrustumCulling;
 use bevy_egui::{egui, EguiContexts, EguiPlugin};
 use cc_render_plugin::cc_render::shape::{ShapeDelta, ShapePack};
-use cc5_shape::{shape_glb_hd, ExpressionPack, SubdivMap};
+use cc5_shape::{shape_glb_hd, ExpressionPack, EyeFit, SubdivMap};
 use cc_render_plugin::cc_render::shape_glb::shape_glb;
 use cc_render_plugin::cc_render::cc5_materials::{Cc5Material, Cc5Materials, Cc5MaterialsPlugin, Cc5MaterialsSet, SkinTune};
 use std::collections::HashMap;
@@ -109,6 +109,8 @@ struct Editor {
     /// Camera exposure (EV100); the portrait rig is lit for studio levels, not daylight.
     ev100: f32,
     pack: ShapePack,
+    /// Keeps the shadow and tear layers on the eyes when the head changes.
+    eyes: EyeFit,
     categories: Vec<(String, Vec<usize>)>,
     weights: Vec<f32>,
     /// `--base`: the weights "Reset all" returns to, and what it is.
@@ -419,7 +421,11 @@ fn main() -> anyhow::Result<()> {
         Some(r) => pack.weights_from_recipe(&serde_json::from_slice(&std::fs::read(r)?)?)?,
         None => base.clone(),
     };
-    let delta = pack.evaluate(&weights);
+    if let Some(h) = &hd {
+        h.check(&pack).map_err(|e| anyhow::anyhow!("--hd map does not belong to this pack: {e:#}"))?;
+    }
+    let eyes = EyeFit::new(&std::fs::read(&glb_path)?, &pack, hd.as_ref())?;
+    let delta = eyes.evaluate(&pack, &weights);
     let mut lapse = Timelapse::new(weights.clone());
     if let Some(arg) = &timelapse_arg {
         let (w, label) = timelapse::resolve_target(&pack, &weights, arg)?;
@@ -438,13 +444,11 @@ fn main() -> anyhow::Result<()> {
             pack.vertex_count
         );
     }
-    if let Some(h) = &hd {
-        h.check(&pack).map_err(|e| anyhow::anyhow!("--hd map does not belong to this pack: {e:#}"))?;
-    }
     let editor = Editor {
         categories: pack.categories(),
         status: format!("{} sliders in {} categories; base: {base_label}", pack.sliders.len(), pack.categories().len()),
         pack,
+        eyes,
         weights,
         base,
         base_label,
@@ -1400,7 +1404,7 @@ fn apply_shape(
     ed.expr_dirty = false;
     let mut dworld = None;
     if std::mem::take(&mut ed.dirty) {
-        let delta = ed.pack.evaluate(&ed.weights);
+        let delta = ed.eyes.evaluate(&ed.pack, &ed.weights);
         dworld = Some(apply_joints(&rig, &delta, &mut ibms, &mut transforms));
         ed.delta = delta;
     }
