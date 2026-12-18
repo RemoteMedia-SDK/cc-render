@@ -35,6 +35,12 @@ skinning, so mixes are a close linear approximation there.
 joint translations (rotations unchanged), and inverse bind matrices
 `IBM' = W'⁻¹·W·IBM` so the new bind mesh renders exactly at bind.
 
+The shadow and tear layers over the eyes are the exception to the mix: the capture
+has them where they were before CC5 fitted them to the new head, up to 30 mm off,
+where they show as a dark eye shape on the cheek.
+[`cc5_shape::EyeFit`](../../crates/cc5-shape/src/eyes.rs) (editor, `shape_avatar`,
+the Python `shape_glb`) has them follow the eyelids, outside the eyeball, instead.
+
 Normals follow the shape ([`cc5_shape::normals`](../../crates/cc5-shape/src/normals.rs),
 in `shape_glb` and in the editor, which also covers expressions): per vertex, the
 rotation from the bind mesh's smooth normal to the shaped mesh's turns CC5's

@@ -140,7 +140,8 @@ impl PyPack {
     /// `(vertex deltas, joint deltas)` for a weight vector, in the glTF frame (meters):
     /// vertex deltas as little-endian f32 bytes (x, y, z per global vertex; e.g.
     /// `numpy.frombuffer(v, "<f4").reshape(-1, 3)`), joint deltas as `{name: (x, y, z)}`
-    /// for joints that move.
+    /// for joints that move. The shadow and tear layers over the eyes have the captured
+    /// values, which head shapes leave off the eyes; `shape_glb` fits them.
     fn evaluate<'py>(&self, py: Python<'py>, weights: Vec<f32>) -> PyResult<(Bound<'py, PyBytes>, HashMap<String, (f32, f32, f32)>)> {
         self.check(&weights)?;
         let d = py.detach(|| self.inner.evaluate(&weights));
@@ -174,7 +175,7 @@ impl PyPack {
             hd.inner.check(&self.inner).map_err(err)?;
         }
         let out = py.detach(|| {
-            let d = self.inner.evaluate(&weights);
+            let d = crate::eyes::EyeFit::new(glb, &self.inner, hd.map(|h| &h.inner))?.evaluate(&self.inner, &weights);
             match hd {
                 Some(hd) => crate::glb::shape_glb_hd(glb, &self.inner, &hd.inner, &hd.inner.expand(&d)),
                 None => crate::glb::shape_glb(glb, &self.inner, &d),

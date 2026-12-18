@@ -24,13 +24,17 @@ cc5-shape = { git = "https://github.com/RemoteMedia-SDK/cc-render", package = "c
 ```rust
 let pack = cc5_shape::ShapePack::load("pack".as_ref())?;
 let weights = pack.weights_from([("Character Height", 0.5), ("Body Fat A", 0.3)])?;
-let delta = pack.evaluate(&weights); // per-vertex / per-joint deltas, glTF frame (m)
-let shaped = cc5_shape::shape_glb(&std::fs::read("character.glb")?, &pack, &delta)?;
+let character = std::fs::read("character.glb")?;
+let eyes = cc5_shape::EyeFit::new(&character, &pack, None)?; // once per character
+let mut delta = eyes.evaluate(&pack, &weights); // per-vertex / per-joint deltas, glTF frame (m)
+let shaped = cc5_shape::shape_glb(&character, &pack, &delta)?;
 std::fs::write("shaped.glb", shaped)?;
 ```
 
 Sliders are found by id or by display name (an error if a name is ambiguous —
-use the id then); values are range-checked.
+use the id then); values are range-checked. `pack.evaluate` alone gives the captured
+deltas, in which "Head Shape" sliders leave the shadow and tear layers over the eyes
+behind (a dark eye shape on the cheek); `EyeFit` puts them back on the eyes.
 
 Facial expressions (CC5's ~400 morph targets; Bevy loads at most 64 per mesh)
 come as an expression pack (`expressions.json` + `expressions.bin`, built by
@@ -53,8 +57,10 @@ shapes the HD mesh:
 ```rust
 let hd = cc5_shape::SubdivMap::load("hd/map".as_ref())?;
 hd.check(&pack)?;
-let hd_delta = hd.expand(&pack.evaluate(&weights));
-let shaped = cc5_shape::shape_glb_hd(&std::fs::read("hd/character_hd.glb")?, &pack, &hd, &hd_delta)?;
+let character = std::fs::read("hd/character_hd.glb")?;
+let eyes = cc5_shape::EyeFit::new(&character, &pack, Some(&hd))?;
+let hd_delta = hd.expand(&eyes.evaluate(&pack, &weights));
+let shaped = cc5_shape::shape_glb_hd(&character, &pack, &hd, &hd_delta)?;
 ```
 
 Exact for sliders that only reshape the base mesh (p99 within 0.02 mm of CC5's own
